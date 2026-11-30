@@ -9,6 +9,7 @@ space/
   app.py
   best_model.cbm
   model_info.json
+  feature_importance.csv
   validation_models.csv
   holdout_selected_model.csv
 ```

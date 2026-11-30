@@ -28,6 +28,9 @@ if model.feature_names_ != info["features"]:
 
 # Keep the model, its checksum and its metrics together.
 shutil.copy2(SOURCE, SPACE / "best_model.cbm")
+# Keep the evidence tables shown in the app in sync with the new model.
+for name in ["feature_importance.csv", "validation_models.csv", "holdout_selected_model.csv"]:
+    shutil.copy2(ROOT / "reports" / "results" / name, SPACE / name)
 info["model"] = result["Model"]
 info["sha256"] = hashlib.sha256((SPACE / "best_model.cbm").read_bytes()).hexdigest()
 info["metrics"] = {key: (value.item() if hasattr(value, "item") else value)
