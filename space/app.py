@@ -81,7 +81,6 @@ def predict(*values):
 
 
 # Report the strongest global model drivers, not customer-specific effects.
-# Global importance is descriptive, not a customer-specific explanation.
 drivers = pd.read_csv(HERE / "feature_importance.csv").head(7)
 driver_plot = px.bar(drivers.iloc[::-1], x="Importance", y="Feature", orientation="h",
                      text="Importance", color_discrete_sequence=["#314958"])

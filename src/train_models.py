@@ -98,7 +98,6 @@ def fit_keras(X_train, y_train, X_val, seed=SEED):
     prob = model.predict(np.asarray(X_val, dtype="float32"), verbose=0).ravel()
     return model, prob, history.history
 
-
 def run():
     """ Customer-level 60/20/20 split; test stays unused until model selection """
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -241,12 +240,10 @@ def run():
 
     # Business scenarios make the assumptions visible, not causal claims
     top = scored.head(int(np.ceil(0.10 * len(scored))))
+    # Assumptions: three extra months, 40% gross margin, $5 contact cost
+    margin, months, contact_cost = 0.40, 3, 5
     scenarios = []
     for save_rate in [0.05, 0.10, 0.20]:
-        # Assumptions: three extra months, 40% gross margin, $5 contact cost
-        margin = 0.40
-        months = 3
-        contact_cost = 5
         gross = (top["Churn_Risk"] * save_rate * top["Monthly Charge"] * months * margin).sum()
         net = gross - len(top) * contact_cost
         scenarios.append({"Assumed_Save_Rate": save_rate, "Customers_Contacted": len(top),

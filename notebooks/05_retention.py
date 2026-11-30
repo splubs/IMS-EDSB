@@ -18,6 +18,7 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 from IPython.display import display
+import math
 
 ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / 'src' / 'data.py').exists())
 RESULTS = ROOT / 'reports' / 'results'
@@ -25,7 +26,8 @@ scores = pd.read_csv(RESULTS / 'holdout_scores.csv').sort_values('Churn_Risk', a
 
 # %%
 # Contact the highest-risk 10% of the sample
-n = int((len(scores) * 0.10) + 0.9999)
+#n = int((len(scores) * 0.10) + 0.9999)
+n = math.ceil(len(scores) * 0.10)
 top = scores.head(n)
 print('Contact capacity:', n)
 print('Observed churn cases in top group:', top['Actual_Churn'].sum())

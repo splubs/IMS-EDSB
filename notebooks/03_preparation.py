@@ -24,6 +24,7 @@ ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / 'src' / 'data.p
 sys.path.insert(0, str(ROOT))
 from src.data import load_core_population
 from src.features import NUMERIC, CATEGORICAL, EXCLUDED, make_xy
+from src.train_models import SEED
 
 df = load_core_population()
 X, y = make_xy(df)
@@ -34,10 +35,10 @@ print('Excluded examples:', EXCLUDED[:9])
 # %%
 # Keep a separate holdout until model choice is frozen
 X_dev, X_test, y_dev, y_test = train_test_split(
-    X, y, test_size=0.20, stratify=y, random_state=42
+    X, y, test_size=0.20, stratify=y, random_state=SEED
 )
 X_train, X_val, y_train, y_val = train_test_split(
-    X_dev, y_dev, test_size=0.25, stratify=y_dev, random_state=42
+    X_dev, y_dev, test_size=0.25, stratify=y_dev, random_state=SEED
 )
 display(pd.DataFrame({
     'Rows': [len(y_train), len(y_val), len(y_test)],
