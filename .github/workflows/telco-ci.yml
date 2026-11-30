@@ -1,0 +1,39 @@
+name: Telco checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install inference libraries
+        run: |
+          python -m pip install -r space/requirements.txt
+          python -m pip install pytest
+
+      - name: Test the published model
+        run: python -m pytest -q tests/test_space.py
+
+      - name: Check quality gate
+        run: python -m src.check_quality
+
+      - name: Keep the checked model
+        uses: actions/upload-artifact@v4
+        with:
+          name: telco-model
+          path: |
+            space/best_model.cbm
+            space/model_info.json
