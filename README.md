@@ -4,6 +4,15 @@
 
 This project classifies existing customers as **Churned / Stayed** using the course's Q3 snapshot. The business objective is to **prioritize retention contacts** when capacity is limited.
 
+## Team
+
+| Name | Student number |
+| --- | --- |
+| Luís Pisco | 20251632 |
+| Artur Dias | 20251642 |
+| Bernardo Narciso | 20250297 |
+| Fernando Correia | 20221087 |
+
 The five original workbooks come from the course materials. The analysis excludes `Joined` customers. There are 7,043 records in the joined dataset and 6,589 in the modeling population.
 
 ## Project structure
