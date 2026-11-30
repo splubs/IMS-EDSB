@@ -1,36 +1,13 @@
-# Project brief — Telco Customer Churn: Retention Management
+# Business Brief — Telco Customer Churn
 
-## Stakeholder and decision
-Stakeholder: Head of Customer Retention. Decision: which existing customers to contact
-first under a limited retention budget, conditional on a properly timed risk estimate.
+**Stakeholder:** Head of Customer Retention.
 
-## Course-defined analytical task
-- Population: `Customer Status` in {Churned, Stayed}. Do not model Joined.
-- Label: Churned=1, Stayed=0.
-- Evaluation: customer-level stratified holdout.
-- Grain: one record per `Customer ID` after joining five supplied workbooks.
+**Decision:** when the contact team cannot reach every customer, which existing customers should be contacted first?
 
-## Working questions
-1. Which explainable customer attributes are associated with churn?
-2. Which approach ranks churn cases best on held-out records?
-3. For a fixed contact capacity (illustrative assumption: top 10%), how many churn
-   cases appear among customers with the highest estimated risk?
-4. How sensitive are priorities to feature assumptions and contact budget?
+**Available data:** five course datasets, combined to one customer per row. The eligible target is Stayed vs Churned; Joined is excluded.
 
-## Important limitations
-- The only timestamp is Q3 without a calendar year. No history of pre-churn features.
-- End-of-quarter features may encode churn outcome or later interactions.
-- Churn scores only capture risk association; they do not establish who can be saved.
-- CLTV is a previously modeled value and its method and timing are not documented.
-- No information on actual retention offer cost, treatment effectiveness or uplift.
-- Impact/ROI must be framed as an explicitly hypothetical scenario, not observed savings.
+**Practical output:** a ranked list of customers by estimated churn risk, plus a capacity-based contact scenario (top 10%).
 
-## Modeling extension after audit
-Compare logistic regression with a justified tree-based method, on fixed splits.
-Choose models and intervention thresholds using training/validation only;
-consult the holdout once after finalizing the design. Add PR-AUC, ROC-AUC,
-calibration, lift@budget and precision/recall@budget.
+**Success measures:** PR-AUC, lift and churn cases found at contact capacity, and later actual intervention uplift and profitability from a randomized pilot.
 
-## Source
-`references/project_guide.pdf`: university project guide. The README and baseline
-are additional starter materials, not mandatory deliverables stated by the guide.
+**Caution:** churn score ≠ save probability. A single quarter-end snapshot is insufficient to validate prospective risk or retention impact.

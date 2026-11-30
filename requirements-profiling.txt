@@ -1,0 +1,2 @@
+# Optional automatic EDA (not required for model training)
+fg-data-profiling
