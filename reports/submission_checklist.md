@@ -1,7 +1,7 @@
 # Before submission — Team checklist
 
 - [ ] All four students understand the feature selection, split, metrics and retention assumptions.
-- [ ] Rerun `python -m unittest discover -s tests -v` on a team computer.
+- [ ] Rerun `python -m pytest -q tests` on a team computer.
 - [ ] Install the full `requirements.txt` and rerun `python -m src.train_models` with the **TensorFlow Keras backend**.
 - [ ] If results differ, regenerate tables/plots and update `reports/final_report.md`.
 - [ ] Run each notebook from the top, selecting the project `.venv` kernel in VS Code.

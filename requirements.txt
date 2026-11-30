@@ -14,3 +14,6 @@ tensorflow>=2.20,<3
 # Notebooks and teamwork
 ipykernel>=6.29
 jupytext>=1.16
+
+# Tests
+pytest>=8

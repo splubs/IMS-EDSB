@@ -36,7 +36,7 @@ From the repository folder:
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pytest -q tests
 .\.venv\Scripts\python.exe -m src.data
 .\.venv\Scripts\python.exe -m src.train_models
 ```
