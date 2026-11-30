@@ -109,11 +109,13 @@ CSS = """
 
 
 def number(name, step=1):
+    """The user's selected number"""
     spec = INFO["defaults"][name]
     return gr.Number(label=name, value=spec["default"], minimum=spec["min"], maximum=spec["max"], precision=0 if step == 1 else 2)
 
 
 def choice(name):
+    """The user's selected choice"""
     spec = INFO["defaults"][name]
     return gr.Dropdown(choices=spec["choices"], value=spec["default"], label=name)
 

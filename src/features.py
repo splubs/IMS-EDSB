@@ -25,7 +25,7 @@ EXCLUDED = [
 
 
 def make_xy(df):
-    # Target: 1 = churned, 0 = stayed
+    """ Target: 1 = churned, 0 = stayed"""
     X = df[FEATURES].copy()
     y = df["Customer Status"].eq("Churned").astype(int)
     return X, y

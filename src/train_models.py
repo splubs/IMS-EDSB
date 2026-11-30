@@ -21,13 +21,15 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from src.data import ROOT, load_core_population
 from src.features import NUMERIC, CATEGORICAL, make_xy
 
+import keras
+
 SEED = 42
 RESULTS = ROOT / "reports" / "results"
 MODELS = ROOT / "models"
 
 
 def evaluate(y, prob, fraction=0.10):
-    # Evaluate both probability quality and the top contact group
+    """ Evaluate both probability quality and the top contact group"""
     y = np.asarray(y, dtype=int)
     prob = np.asarray(prob, dtype=float).reshape(-1)
     n = max(1, int(np.ceil(len(y) * fraction)))
@@ -46,7 +48,7 @@ def evaluate(y, prob, fraction=0.10):
 
 
 def build_preprocess():
-    # Fit imputations and encoding only on the training data
+    """Fit imputations and encoding only on the training data"""
     return ColumnTransformer([
         ("numeric", Pipeline([
             ("imputer", SimpleImputer(strategy="median")),
@@ -60,7 +62,7 @@ def build_preprocess():
 
 
 def prepare_catboost(X, medians):
-    # CatBoost reads text categories directly
+    """CatBoost reads text categories directly"""
     X = X.copy()
     X[CATEGORICAL] = X[CATEGORICAL].fillna("Missing").astype(str)
     for col in NUMERIC:
@@ -69,8 +71,7 @@ def prepare_catboost(X, medians):
 
 
 def build_keras(n_features):
-    # Small dense network suited to a limited tabular dataset
-    import keras
+    """ Small dense network suited to a limited tabular dataset """
     model = keras.Sequential([
         keras.layers.Input(shape=(n_features,)),
         keras.layers.Dense(32, activation="relu"),
@@ -84,8 +85,7 @@ def build_keras(n_features):
 
 
 def fit_keras(X_train, y_train, X_val, seed=SEED):
-    # Early stopping uses part of training, not the external validation set
-    import keras
+    """ Early stopping uses part of training, not the external validation set """
     keras.utils.set_random_seed(seed)
     model = build_keras(X_train.shape[1])
     history = model.fit(
@@ -100,7 +100,7 @@ def fit_keras(X_train, y_train, X_val, seed=SEED):
 
 
 def run():
-    # Customer-level 60/20/20 split; test stays unused until model selection
+    """ Customer-level 60/20/20 split; test stays unused until model selection """
     RESULTS.mkdir(parents=True, exist_ok=True)
     MODELS.mkdir(parents=True, exist_ok=True)
     df = load_core_population()

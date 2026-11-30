@@ -8,7 +8,7 @@ NAMES = ["demographics", "location", "population", "services", "status"]
 
 
 def load_tables():
-    # Preserve text categories such as 'None' and ZIP codes as strings
+    """Read the five source workbooks, keeping 'None' and ZIP codes as text."""
     tables = {}
     for name in NAMES:
         path = RAW / f"Telco_customer_churn_{name}.xlsx"
@@ -18,7 +18,7 @@ def load_tables():
 
 
 def validate_tables(tables):
-    # Check the keys before merging
+    """Check the keys before merging""" 
     keys = ["demographics", "location", "services", "status"]
     for name in keys:
         if tables[name]["Customer ID"].duplicated().any():
@@ -42,7 +42,7 @@ def validate_tables(tables):
 
 
 def load_customers():
-    # Keep one row per customer after the five joins
+    """Keep one row per customer after the five joins"""
     t = load_tables()
     validate_tables(t)
     df = t["demographics"]
@@ -58,7 +58,7 @@ def load_customers():
 
 
 def load_core_population():
-    # Joined customers are outside the assignment's target population
+    """Joined customers are outside the assignment's target population"""
     df = load_customers()
     return df[df["Customer Status"].isin(["Churned", "Stayed"])].copy()
 
