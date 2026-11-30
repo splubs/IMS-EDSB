@@ -24,3 +24,7 @@ reports/generated/*
 *.ipynb
 # Ficheiros locais específicos do computador
 .DS_Store
+catboost_info/
+*.html
+# Generated row-level scores remain local
+reports/results/holdout_scores.csv

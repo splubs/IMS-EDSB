@@ -1,39 +1,12 @@
-# Trabalho de equipa — GitHub e VS Code
+# Team workflow
 
-**Fonte:** Class 3 `class_week03.py`, `README.md` da lab e recomendações específicas para o Telco.
+Use one private GitHub repository. Keep `main` stable and work in branches for EDA, modeling, and reporting. Open a Pull Request for review. Commit `.py` Jupytext versions; generated `.ipynb` outputs are optional local working copies and ignored by Git.
 
-## Acordos iniciais
+One possible team split for four people:
 
-- GitHub **privado**; acrescentar colegas e ambos os professores como colaboradores (indicação da aula).
-- Só a branch `main` contém o trabalho revisto, e cada tarefa é feita numa branch `feature/...`.
-- Usar a mesma versão principal de Python (3.13) e instalar `requirements.txt`.
-- Nunca colocar `.env`, datasets, credenciais ou `models/*.joblib` no Git sem decisão explícita.
-- `data/raw` fica intacto; `data/processed`, `reports/generated` e `models` são gerados pelos scripts.
-- Editar notebooks como `.py` via Jupytext; `.ipynb` é produzido apenas localmente.
+- Data ingestion and audit.
+- EDA and business context.
+- Model training and validation.
+- Retention scenarios, reporting and final review.
 
-## Rotina antes e depois de trabalhar
-
-```bash
-git switch main
-git pull origin main
-git switch -c feature/data-quality
-# trabalhar e testar
-python -m unittest discover
-git status
-git add src/data.py tests/test_data.py reports/data_audit.md
-git commit -m "Validate Telco joins and preserve raw categories"
-git push -u origin feature/data-quality
-```
-
-Abrir Pull Request no GitHub; pedir revisão a um colega; resolver comentários; integrar na main.
-
-## Convenção de tarefas proposta (não é requisito do guia)
-
-| Área | Branch ilustrativa | Output |
-|---|---|---|
-| Business understanding | `feature/business-context` | `reports/business_brief.md` |
-| Data audit & EDA | `feature/eda` | `notebooks/01_data_audit.py`, relatórios |
-| Modeling | `feature/modeling` | `src/features.py`, modelos e avaliação |
-| Retention strategy | `feature/retention` | Métricas top-k, análise de custos e cenários |
-
-Todos devem rever decisões de modelação, leakage e a interpretação dos resultados; dividir por ficheiros não implica que cada pessoa fique alheada das restantes partes.
+Every member should review the decisions and be able to explain the full pipeline. Do not include raw course workbooks or trained models in Git without agreement; these are included only in the handoff ZIP.
