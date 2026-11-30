@@ -10,17 +10,24 @@ The five original workbooks come from the course materials. The analysis exclude
 
 ```text
 IMS-EDSB/
+├── .github/workflows/         # CI checks and tag-based Space publishing
 ├── data/raw/                  # Five original Excel files (not tracked by Git)
 ├── notebooks/                 # 01–05 notebooks: .py (Jupytext) and local .ipynb
 ├── src/
 │   ├── data.py                # Read, validate and join the data
 │   ├── features.py            # Chosen model inputs
 │   ├── train_models.py        # Models, evaluation and contact scenarios
+│   ├── update_space_model.py  # Copy a retrained model into space/
+│   ├── check_quality.py       # Release gate: model hash and metrics
 │   └── make_profile.py        # Optional automated profiling HTML
-├── tests/test_data.py        # Three data checks
-├── models/                   # Selected fitted model (not tracked by Git)
+├── space/                     # Gradio app for Hugging Face Spaces
+├── tests/
+│   ├── test_data.py           # Data checks (need the raw files)
+│   └── test_space.py          # Checks on the deployed model
+├── models/                    # Selected fitted model (not tracked by Git)
 ├── reports/
 │   ├── final_report.md        # Findings and interpretation
+│   ├── deployment_guide.md    # How to publish the Space
 │   ├── results/               # Metrics, figures and scoring tables
 │   ├── ai_usage_log.md        # Team-maintained assistance record
 │   └── generated/             # Optional profiling HTML (not tracked)
