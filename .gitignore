@@ -20,9 +20,9 @@ data/external/*
 reports/generated/*
 !reports/generated/.gitkeep
 
-# Class 3: notebooks como scripts de texto para facilitar diffs e merges
+# Class 3: notebooks as plain-text scripts for easier diffs and merge
 *.ipynb
-# Ficheiros locais específicos do computador
+# Machine-specific local files
 .DS_Store
 catboost_info/
 *.html
