@@ -177,8 +177,8 @@ with gr.Blocks(title="Telco Retention Intelligence") as demo:
                   gender, married, phone, lines, internet, internet_type, security, backup,
                   protection, support, tv, movies, music, unlimited, contract, paperless, payment, city]
         gr.on(triggers=[item.change for item in inputs], fn=predict,
-              inputs=inputs, outputs=[result, scenario], show_progress="hidden", queue=False)
-        demo.load(fn=predict, inputs=inputs, outputs=[result, scenario], queue=False)
+              inputs=inputs, outputs=[result, scenario], show_progress="hidden")  # REMOVED QUEUE queue=False
+        demo.load(fn=predict, inputs=inputs, outputs=[result, scenario]) # REMOVED QUEUE queue=False
 
     with gr.Tab("Model evidence"):
         gr.Markdown("### Validation results | the selected model led on PR-AUC")
