@@ -1,13 +1,16 @@
-# Python 3.13 compatible contemporary versions; use the same .venv across this project.
+# Core project
 pandas>=2.2.3,<3
-numpy>=2.0
+numpy>=2.0,<2.4
 openpyxl>=3.1
-scikit-learn>=1.6
+scikit-learn>=1.6,<2
+catboost>=1.2.8,<2
 matplotlib>=3.8
-ipykernel>=6.29
-jupyter>=1.0
+joblib>=1.4
 
-# Convenções Class 3: notebook no Git em formato texto
+# Deep Learning: Keras uses TensorFlow on the students' machines
+keras>=3.10,<4
+tensorflow>=2.20,<3
+
+# Notebooks and teamwork
+ipykernel>=6.29
 jupytext>=1.16
-black>=24
-# Profiling opcional: instalar separadamente se necessario, por compatibilidade
