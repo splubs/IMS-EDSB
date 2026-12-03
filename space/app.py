@@ -6,6 +6,7 @@ import gradio as gr
 import pandas as pd
 import plotly.express as px
 from catboost import CatBoostClassifier
+from campaign import campaign_interface
 
 # Load the model and the input definitions once.
 HERE = Path(__file__).resolve().parent
@@ -81,6 +82,7 @@ def predict(*values):
 
 
 # Report the strongest global model drivers, not customer-specific effects.
+# Global importance is descriptive, not a customer-specific explanation.
 drivers = pd.read_csv(HERE / "feature_importance.csv").head(7)
 driver_plot = px.bar(drivers.iloc[::-1], x="Importance", y="Feature", orientation="h",
                      text="Importance", color_discrete_sequence=["#314958"])
@@ -108,13 +110,11 @@ CSS = """
 
 
 def number(name, step=1):
-    """The user's selected number"""
     spec = INFO["defaults"][name]
     return gr.Number(label=name, value=spec["default"], minimum=spec["min"], maximum=spec["max"], precision=0 if step == 1 else 2)
 
 
 def choice(name):
-    """The user's selected choice"""
     spec = INFO["defaults"][name]
     return gr.Dropdown(choices=spec["choices"], value=spec["default"], label=name)
 
@@ -122,6 +122,9 @@ def choice(name):
 with gr.Blocks(title="Telco Retention Intelligence") as demo:
     gr.HTML("""<div class="hero"><h1>Telco Retention Intelligence</h1>
     <p>Customer churn classification · NOVA IMS Enterprise Data Science Bootcamp · Q3 sample</p></div>""")
+
+    # Rank customers before exploring individual predictions.
+    campaign_interface(MODEL, INFO)
 
     with gr.Tab("Customer prediction"):
         with gr.Row():
@@ -178,8 +181,8 @@ with gr.Blocks(title="Telco Retention Intelligence") as demo:
                   gender, married, phone, lines, internet, internet_type, security, backup,
                   protection, support, tv, movies, music, unlimited, contract, paperless, payment, city]
         gr.on(triggers=[item.change for item in inputs], fn=predict,
-              inputs=inputs, outputs=[result, scenario], show_progress="hidden")  # REMOVED QUEUE queue=False
-        demo.load(fn=predict, inputs=inputs, outputs=[result, scenario]) # REMOVED QUEUE queue=False
+              inputs=inputs, outputs=[result, scenario], show_progress="hidden", queue=False)
+        demo.load(fn=predict, inputs=inputs, outputs=[result, scenario], queue=False)
 
     with gr.Tab("Model evidence"):
         gr.Markdown("### Validation results | the selected model led on PR-AUC")
