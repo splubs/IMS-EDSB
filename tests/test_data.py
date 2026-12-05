@@ -24,6 +24,20 @@ class TestTelcoData(unittest.TestCase):
         self.assertEqual(len(X), len(y))
         self.assertFalse(set(FEATURES) & set(EXCLUDED))
 
+    def test_every_column_has_a_decision(self):
+        # a new column in the source files should force us to decide what to do with it
+        columns = set(load_customers().columns)
+        self.assertEqual(columns, set(FEATURES) | set(EXCLUDED))
+
+    def test_derived_columns_really_are_derived(self):
+        df = load_customers()
+        self.assertTrue(df['Under 30'].eq(df['Age'].lt(30).map({True: 'Yes', False: 'No'})).all())
+        self.assertTrue(df['Senior Citizen'].eq(df['Age'].ge(65).map({True: 'Yes', False: 'No'})).all())
+        self.assertTrue(df['Dependents'].eq(df['Number of Dependents'].gt(0).map({True: 'Yes', False: 'No'})).all())
+        revenue = (df['Total Charges'] - df['Total Refunds'] + df['Total Extra Data Charges']
+                   + df['Total Long Distance Charges'])
+        self.assertLess((revenue - df['Total Revenue']).abs().max(), 0.01)
+
     def test_none_categories(self):
         # 'None' is a valid category in the source files
         services = load_tables()['services']
