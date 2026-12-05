@@ -1,6 +1,7 @@
 {
   "selected_model": "CatBoost_depth4",
-  "keras_backend": "jax",
+  "keras_backend": "tensorflow",
+  "keras_version": "3.16.0",
   "train_rows": 3953,
   "validation_rows": 1318,
   "test_rows": 1318,
@@ -30,6 +31,5 @@
     "Contract",
     "Paperless Billing",
     "Payment Method"
-  ],
-  "snapshot_limitation": "Retrospective Q3 classification only; no temporal validation"
+  ]
 }
