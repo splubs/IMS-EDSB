@@ -29,10 +29,9 @@ def score_customers(portfolio, capacity_pct, model, info):
     if portfolio["Customer ID"].duplicated().any():
         raise ValueError("Customer ID must be unique.")
 
-    # Do not recommend contacts for customers already marked as churned.
+    # the model was trained on Stayed vs Churned only
     if "Customer Status" in portfolio.columns:
-        allowed = {"Active", "Current", "Stayed", "In Service"}
-        if not portfolio["Customer Status"].isin(allowed).all():
+        if not portfolio["Customer Status"].eq("Stayed").all():
             raise ValueError("Upload only active customers; remove Churned and Joined rows.")
 
     inputs = portfolio[features].copy()
@@ -60,7 +59,16 @@ def score_customers(portfolio, capacity_pct, model, info):
         "Monthly Charge": inputs["Monthly Charge"],
         "Estimated churn risk (%)": 100 * scores,
     })
-    ranked = ranked.sort_values("Estimated churn risk (%)", ascending=False, kind="stable")
+    # With CLTV we rank by expected loss (P x CLTV); without it, by risk alone.
+    sort_by = "Estimated churn risk (%)"
+    if "CLTV" in portfolio.columns:
+        cltv = pd.to_numeric(portfolio["CLTV"], errors="coerce")
+        if cltv.isna().any() or (cltv < 0).any():
+            raise ValueError("CLTV must be a non-negative number for every customer.")
+        ranked["CLTV"] = cltv.values
+        ranked["Expected loss (USD)"] = (scores * cltv.values).round(0)
+        sort_by = "Expected loss (USD)"
+    ranked = ranked.sort_values(sort_by, ascending=False, kind="stable")
     ranked = ranked.reset_index(drop=True)
     ranked["Estimated churn risk (%)"] = ranked["Estimated churn risk (%)"].round(1)
     ranked.insert(0, "Rank", ranked.index + 1)
@@ -68,17 +76,22 @@ def score_customers(portfolio, capacity_pct, model, info):
     return ranked.head(contacts).copy(), contacts, len(ranked)
 
 
-def make_chart(capacity_pct):
-    """Compare precision at each contact capacity with a random-contact baseline."""
-    data = METRICS[METRICS["Capacity (%)"] <= 50]
+def make_chart(capacity_pct, ranking="Churn risk"):
+    """Compare precision at each contact capacity with a random-contact baseline.
+
+    `ranking` is the order used for the list ("Churn risk" or "Expected loss"), so the
+    evidence shown matches the list the user downloads.
+    """
+    metrics = METRICS[METRICS["Ranking"] == ranking]
+    data = metrics[metrics["Capacity (%)"] <= 50]
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=data["Capacity (%)"], y=100 * data["Precision at K"],
-                             name="Risk ranking (Q3 holdout)", mode="lines",
+                             name=f"{ranking} ranking (Q3 holdout)", mode="lines",
                              line=dict(color="#126574", width=3)))
     fig.add_trace(go.Scatter(x=data["Capacity (%)"], y=100 * data["Random benchmark"],
                              name="Random selection", mode="lines",
                              line=dict(color="#A8B3BB", dash="dash", width=2)))
-    selected = METRICS.loc[METRICS["Capacity (%)"] == int(capacity_pct)].iloc[0]
+    selected = metrics.loc[metrics["Capacity (%)"] == int(capacity_pct)].iloc[0]
     fig.add_trace(go.Scatter(x=[int(capacity_pct)], y=[100 * selected["Precision at K"]],
                              name="Selected capacity", mode="markers",
                              marker=dict(color="#D37D33", size=12)))
@@ -94,12 +107,11 @@ def campaign_interface(model, info):
     """Add the planner as a tab inside the existing Gradio Blocks app."""
     with gr.Tab("Retention campaign planner"):
         gr.Markdown("""### Prioritize customers within a limited contact capacity
-        Upload a CSV of **currently active customers** with `Customer ID` and the model's
-        24 input columns. City is optional. This demo ranks risk; it does not predict
-        which customers will respond to a retention offer.
-        
-        **Try the included anonymized Q3 example first. Do not upload personal customer
-        information to a public demo Space.**""")
+        Upload a CSV of currently active customers with `Customer ID` and the model's
+        24 input columns. City and CLTV are optional. With CLTV the list is ordered by
+        expected loss (churn probability x CLTV), otherwise by churn probability.
+
+        Try the anonymized example first. Do not upload real customer data to a public Space.""")
         with gr.Row():
             with gr.Column(scale=3):
                 file = gr.File(label="Active customer portfolio (CSV)", file_types=[".csv"], type="filepath")
@@ -122,16 +134,17 @@ def campaign_interface(model, info):
                 top, contacted, total = score_customers(portfolio, pct, model, info)
             except (ValueError, KeyError) as error:
                 raise gr.Error(str(error)) from error
-            fig, holdout = make_chart(pct)
+            ranking = "Expected loss" if "Expected loss (USD)" in top.columns else "Churn risk"
+            fig, holdout = make_chart(pct, ranking)
             summary_md = (f"### Contact {contacted:,} of {total:,} customers ({pct:g}%)\n"
-                          f"**Holdout Precision@{pct:g}%:** {holdout['Precision at K']:.1%} · "
+                          f"Ordered by **{ranking.lower()}**. On the Q3 holdout, the same rule gave "
+                          f"**Precision@{pct:g}%:** {holdout['Precision at K']:.1%} · "
                           f"**Lift@{pct:g}%:** {holdout['Lift at K']:.2f}× · "
-                          f"**Recall@{pct:g}%:** {holdout['Recall at K']:.1%}")
+                          f"**Recall@{pct:g}%:** {holdout['Recall at K']:.1%} · "
+                          f"**Churned CLTV reached:** {holdout['Churned CLTV reached']:.1%}")
             output_file = Path(tempfile.mkdtemp(prefix="telco_campaign_")) / "priority_contacts.csv"
             top.to_csv(output_file, index=False)
-            disclaimer = ("*Holdout metrics measure ranking of past Q3 churn, not outcomes "
-                          "of a future campaign. The upload is assumed to contain active customers. "
-                          "The contact ranking is not an estimate of treatment effect.*")
+            disclaimer = f"*Chart and metrics: Q3 test set, customers ordered by {ranking.lower()}.*"
             return summary_md, str(output_file), top, fig, disclaimer
 
         run.click(fn=run_campaign, inputs=[file, capacity],

@@ -12,13 +12,14 @@ short_description: Interactive churn classification demo for the EDSB course
 
 # Telco Retention Intelligence
 
-Gradio demonstration for the NOVA IMS Enterprise Data Science Bootcamp Telco project.
+Gradio demo for our NOVA IMS EDSB 2026 Telco churn project.
 
-- Uses the fitted CatBoost model (`best_model.cbm`), loaded once.
-- All 24 model inputs are available. City is context only and does **not** affect the score.
-- Shows a model-based risk estimate, global importance and contract what-if comparisons.
-- Model evidence is from a **single retrospective Q3 snapshot**; it is **not** validated for predicting future churn.
-- No original customer-level data are included in this Space.
-- What-if comparisons are associations produced by the fitted model, **not causal effects**.
+- Campaign tab: upload active customers, set the contact capacity and get the list to call
+  first. If the file has a CLTV column the list is ordered by expected loss (P(churn) x CLTV).
+- Customer tab: churn probability for one profile, plus the same profile under each contract type.
+- Evidence tab: validation results, feature importance and the test set against the IBM Churn Score.
 
-Training, notebook analysis, and limitations are documented in the main GitHub project.
+The model was trained and tested on one Q3 snapshot, so it is not a forecast of future churn,
+and the contract comparison is what the model predicts, not a causal effect. City is shown
+but not used. No customer-level data from the course files is stored here apart from the
+100 anonymized example rows.

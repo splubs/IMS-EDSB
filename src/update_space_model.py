@@ -11,14 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SPACE = ROOT / "space"
 SOURCE = ROOT / "models" / "best_model.cbm"
 
-# Only deploy the selected model supported by this Gradio app.
 result = pd.read_csv(ROOT / "reports" / "results" / "holdout_selected_model.csv").iloc[0]
 if not result["Model"].startswith("CatBoost"):
     raise ValueError("The current Gradio app expects CatBoost; update it for a new winner.")
 if not SOURCE.exists():
     raise FileNotFoundError("Run python -m src.train_models first.")
 
-# Verify the model's features before updating the Space copy.
 info_path = SPACE / "model_info.json"
 info = json.loads(info_path.read_text(encoding="utf-8"))
 model = CatBoostClassifier()
@@ -26,10 +24,9 @@ model.load_model(str(SOURCE))
 if model.feature_names_ != info["features"]:
     raise ValueError("The model inputs changed; review the Space form before deployment.")
 
-# Keep the model, its checksum and its metrics together.
 shutil.copy2(SOURCE, SPACE / "best_model.cbm")
-# Keep the evidence tables shown in the app in sync with the new model.
-for name in ["feature_importance.csv", "validation_models.csv", "holdout_selected_model.csv"]:
+for name in ["feature_importance.csv", "validation_models.csv", "holdout_selected_model.csv",
+             "holdout_vs_ibm.csv"]:
     shutil.copy2(ROOT / "reports" / "results" / name, SPACE / name)
 info["model"] = result["Model"]
 info["sha256"] = hashlib.sha256((SPACE / "best_model.cbm").read_bytes()).hexdigest()

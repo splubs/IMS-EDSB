@@ -8,15 +8,14 @@ import plotly.express as px
 from catboost import CatBoostClassifier
 from campaign import campaign_interface
 
-# Load the model and the input definitions once.
 HERE = Path(__file__).resolve().parent
 INFO = json.loads((HERE / "model_info.json").read_text(encoding="utf-8"))
 FEATURES = INFO["features"]
 MODEL = CatBoostClassifier()
 MODEL.load_model(str(HERE / "best_model.cbm"))
 
-# ZeroGPU requires a decorated function, even for a CPU-only model.
-# The real prediction runs on CPU and does not request GPU time.
+# Free HF accounts only get ZeroGPU Spaces, which refuse to start without one
+# @spaces.GPU function. Predictions still run on CPU.
 try:
     import spaces
 except ImportError:
@@ -31,7 +30,6 @@ def predict(*values):
     """Estimate Q3 churn status from the selected customer fields."""
     customer = dict(zip(FEATURES, values[:len(FEATURES)]))
 
-    # Validate values before passing the row to CatBoost.
     for name in INFO["numeric"]:
         if customer[name] is None:
             raise gr.Error(f"Please enter {name}.")
@@ -43,7 +41,6 @@ def predict(*values):
         if customer[name] not in INFO["defaults"][name]["choices"]:
             raise gr.Error(f"Please select a valid {name}.")
 
-    # Avoid internally inconsistent service combinations.
     if customer["Internet Service"] == "No" and customer["Internet Type"] != "None":
         raise gr.Error("Internet Type must be None when Internet Service is No.")
     if customer["Internet Service"] == "Yes" and customer["Internet Type"] == "None":
@@ -53,7 +50,6 @@ def predict(*values):
     probability = float(MODEL.predict_proba(row)[0, 1])
     reference = INFO["baseline_churn_rate"]
 
-    # A simple percentage and bars are clearer than a decorative gauge.
     current = 100 * probability
     base = 100 * reference
     result_html = f"""
@@ -68,7 +64,7 @@ def predict(*values):
       <small>Retrospective Q3 model · not a validated future churn forecast</small>
     </div>"""
 
-    # Compare contract values while keeping other features unchanged.
+    # same customer, only the contract changes
     contracts = ["Month-to-Month", "One Year", "Two Year"]
     scenarios = pd.DataFrame([customer.copy() for _ in contracts], columns=FEATURES)
     scenarios["Contract"] = contracts
@@ -81,8 +77,6 @@ def predict(*values):
     return result_html, comparison
 
 
-# Report the strongest global model drivers, not customer-specific effects.
-# Global importance is descriptive, not a customer-specific explanation.
 drivers = pd.read_csv(HERE / "feature_importance.csv").head(7)
 driver_plot = px.bar(drivers.iloc[::-1], x="Importance", y="Feature", orientation="h",
                      text="Importance", color_discrete_sequence=["#314958"])
@@ -123,7 +117,6 @@ with gr.Blocks(title="Telco Retention Intelligence") as demo:
     gr.HTML("""<div class="hero"><h1>Telco Retention Intelligence</h1>
     <p>Customer churn classification · NOVA IMS Enterprise Data Science Bootcamp · Q3 sample</p></div>""")
 
-    # Rank customers before exploring individual predictions.
     campaign_interface(MODEL, INFO)
 
     with gr.Tab("Customer prediction"):
@@ -176,13 +169,13 @@ with gr.Blocks(title="Telco Retention Intelligence") as demo:
                 scenario = gr.Dataframe(interactive=False, wrap=True)
                 gr.Markdown("*What-if scores hold other fields constant. They do not measure the causal effect of changing a contract.*")
 
-        # Keep inputs in the exact order expected by the fitted model.
+        # order must match INFO["features"]; city goes last and is ignored by predict()
         inputs = [age, dependents, referrals, tenure, long_distance, download, monthly_charge,
                   gender, married, phone, lines, internet, internet_type, security, backup,
                   protection, support, tv, movies, music, unlimited, contract, paperless, payment, city]
         gr.on(triggers=[item.change for item in inputs], fn=predict,
-              inputs=inputs, outputs=[result, scenario], show_progress="hidden", queue=False)
-        demo.load(fn=predict, inputs=inputs, outputs=[result, scenario], queue=False)
+              inputs=inputs, outputs=[result, scenario], show_progress="hidden")
+        demo.load(fn=predict, inputs=inputs, outputs=[result, scenario])
 
     with gr.Tab("Model evidence"):
         gr.Markdown("### Validation results | the selected model led on PR-AUC")
@@ -192,17 +185,13 @@ with gr.Blocks(title="Telco Retention Intelligence") as demo:
         gr.Markdown("### Main predictors | global CatBoost importance")
         gr.Plot(value=driver_plot)
         gr.Markdown("*Importance describes model use of each variable, not a causal impact or a local explanation.*")
-        gr.Markdown("### Reserved test result")
-        holdout = pd.read_csv(HERE / "holdout_selected_model.csv")
-        gr.Dataframe(value=holdout[fields].round(3), interactive=False)
-        gr.Markdown("""**What the app can and cannot say**
-        
-        - The model ranks customers in the supplied end-of-Q3 snapshot.
-        - The dataset does not contain earlier snapshots or future churn outcomes.
-        - The probability should not be interpreted as a validated future churn forecast.
-        - A high churn score does not prove that a customer will respond to a retention offer.
-        - Age and Gender are used in the academic model; real deployment requires a fairness review.
-        """)
+        gr.Markdown("### Test set | our model against the existing IBM Churn Score")
+        holdout = pd.read_csv(HERE / "holdout_vs_ibm.csv")
+        gr.Dataframe(value=holdout[fields + ["Brier"]].round(3), interactive=False)
+        gr.Markdown("""**Limits.** Trained and tested on one Q3 snapshot, so this is not a
+        validated forecast of future churn, and a high score says nothing about whether a
+        customer would respond to an offer. Age and Gender are model inputs; a real
+        deployment would need a fairness review.""")
 
 if __name__ == "__main__":
     demo.launch(css=CSS, theme=gr.themes.Soft())

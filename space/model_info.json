@@ -1,7 +1,7 @@
 {
   "model": "CatBoost_depth4",
   "version": "v1.0",
-  "sha256": "320441dac089b936f38132c9a5f22e080860a6a062ef401f8ed84a307897c3b9",
+  "sha256": "2bcdce4244d1be6d4c2a031701185558ec50091897ee85116c839c5e4ff0ecaa",
   "features": [
     "Age",
     "Number of Dependents",
