@@ -1,144 +1,284 @@
-# Telco Customer Churn — Retention Management
+# Telco Customer Churn: Who to Contact First
 
-## 1. Business problem
+NOVA IMS, Enterprise Data Science Bootcamp 2026, Project D
 
-The Head of Customer Retention needs to prioritize customer outreach with a limited contact capacity. The aim is not just to assign a churn score, but to use estimated risk to rank existing customers for a potential intervention. We illustrate a contact capacity of 10% of customers.
+| Name | Student number |
+| --- | --- |
+| Luís Pisco | 20251632 |
+| Artur Dias | 20251642 |
+| Bernardo Narciso | 20250297 |
+| Fernando Correia | 20221087 |
 
-**Key distinction:** a churn classifier predicts observed churn status; it does **not** estimate which customers can actually be persuaded to stay.
+## Summary
 
-## 2. Data and target
+The Head of Customer Retention can only pay for a small number of retention contacts. We built a
+churn model on the Q3 customer snapshot and turned its output into a contact list ordered by
+expected loss, the churn probability times the customer's lifetime value (CLTV).
 
-The course supplied five Excel tables: demographics, location, population, services and status. We joined the four customer tables on `Customer ID` and population on `Zip Code`, maintaining one record per customer.
+- Our CatBoost model ranks churners as well as the IBM Churn Score that already comes with the
+  data (test PR-AUC 0.884 vs 0.876), but it also gives a probability that matches observed churn
+  (Brier 0.086 vs 0.214). That probability is what makes the expected-loss list possible.
+- With 133 contacts, the expected-loss list reaches 38.9% of the CLTV that actually churned in the
+  test set, against 35.0% when ordering by risk alone or by the IBM score.
+- With $30 per contact and a $4,000 budget, the budget is the limit: between 790 and 969 test
+  customers would be worth a call, and the budget pays for 133.
+- Contact cost and save rate change how many customers we can call, not who is at the top of the
+  list. The order only changes if some customers are harder to save than others, which is why
+  we recommend a pilot with a control group before a full rollout.
+
+## 1. The business problem
+
+A churn prediction on its own does not tell the retention team what to do. The decision is:
+which existing customers do we contact, in what order, and with what offer, when the budget
+does not cover everyone.
+
+Two things shaped our approach:
+
+1. Customers are not worth the same. Losing a customer with a high lifetime value costs more than
+   losing one with a low value, so the list should weigh both risk and value.
+2. The data only tell us who churned, not who would have stayed after a call. A high churn risk
+   does not mean a call will help. We treat the effect of a call (the save rate) as an assumption
+   and say how the decision changes when it changes.
+
+## 2. Data and preparation
+
+The five course tables are joined on `Customer ID`, and the population table is joined on
+`Zip Code`. `src/data.py` stops if a key is duplicated, if the four customer tables do not hold
+the same customers, or if a join changes the number of rows.
 
 | Check | Result |
-|---|---:|
-| Customer records after joins | 7,043 |
-| Eligible customers (Churned or Stayed) | 6,589 |
-| Churned | 1,869 |
-| Stayed | 4,720 |
-| Joined (excluded) | 454 |
-| Churn rate among eligible | 28.37% |
-| Duplicate Customer IDs | 0 |
-| Pandas null values after import | 0 |
+| --- | ---: |
+| Customers after the joins | 7,043 |
+| Stayed / Churned / Joined | 4,720 / 1,869 / 454 |
+| Customers used for modelling (Joined excluded) | 6,589 |
+| Churn rate | 28.4% |
+| `None` kept as a category in Offer / Internet Type | 3,877 / 1,526 |
 
-`Churn Category` and `Churn Reason` are empty strings for the 4,720 stayed customers, rather than true null values. In `Offer` and `Internet Type`, `None` is a real category. Data quality and key checks are implemented in `src/data.py` and `tests/test_data.py`.
+Joined customers are new in the quarter and have no outcome yet, so they are out of the model.
+`None` is a real value (no offer, no internet) and is read as text, not as a missing value.
 
-## 3. What the EDA shows
+### Which columns go into the model
 
-| Segment | Customers | Observed churn rate |
-|---|---:|---:|
-| Month-to-Month contract | 3,202 | 51.69% |
-| One Year contract | 1,526 | 10.88% |
-| Two Year contract | 1,861 | 2.58% |
-| Tenure 1–6 months | 1,016 | 77.17% |
-| Tenure 49–72 months | 2,239 | 9.51% |
-| Fiber Optic | 2,934 | 42.13% |
-| DSL | 1,537 | 19.97% |
-| No internet (`None`) | 1,344 | 8.41% |
+The joined table has 53 columns. Every one of them has a recorded decision in
+`src/features.py` (exported to `reports/column_decisions.md`), and a test fails if a new column
+appears without one. We use 24 demographic, service and billing columns. The decisions that
+needed judgement:
 
-The most common churn category among customers who left is **Competitor** (841 of 1,869). The results suggest useful segments for investigation, especially recent customers with month-to-month contracts. However, these associations do not prove that changing contract terms or internet technology prevents churn.
+- **Satisfaction Score** is left out. Scores of 1 and 2 only occur for churned customers and 4 and
+  5 only for customers who stayed. Adding it raises validation PR-AUC from 0.884 to 0.987, which
+  is a leak, not a better model.
+- **Churn Score** is the output of an existing IBM model. We use it as the benchmark to beat.
+- **CLTV** is not a predictor. We use it as the value side of the contact list.
+- **Churn Category and Churn Reason** are only filled in after a customer leaves. We use them
+  to choose actions, never as inputs.
+- **Offer, the cumulative billing totals and the geography columns** were added back one group
+  at a time on the validation set (`src/sensitivity.py`). PR-AUC moved by about 0.001, so leaving
+  them out costs nothing. Offer also has unclear timing: Offer E customers churn at 68% and we
+  cannot tell whether the offer came before or after the decision to leave.
+- **Total Charges** is almost exactly Tenure times Monthly Charge (correlation 0.9995), so we keep
+  Tenure and drop the total.
+- **Derived flags** (Under 30, Senior Citizen, Dependents, Referred a Friend, Total Revenue,
+  Lat Long) are exact functions of columns we already use. A test checks this.
 
-### Potential leakage
+## 3. What is associated with churn
 
-The source contains direct labels (`Churn Value`, `Churn Label`, `Customer Status`), post-event reasons (`Churn Category`, `Churn Reason`) and an existing IBM `Churn Score`. None were used as inputs. `Satisfaction Score` nearly separates the target and was also removed. CLTV and cumulative billing variables were left out because their construction or point-in-time availability is unclear.
+| Segment | Customers | Churn rate |
+| --- | ---: | ---: |
+| Month-to-month contract | 3,202 | 51.7% |
+| One-year contract | 1,526 | 10.9% |
+| Two-year contract | 1,861 | 2.6% |
+| Tenure 1-6 months | 1,016 | 77.2% |
+| Tenure 49-72 months | 2,239 | 9.5% |
+| Fiber optic | 2,934 | 42.1% |
+| DSL | 1,537 | 20.0% |
+| No internet | 1,344 | 8.4% |
 
-Even the retained features are end-of-quarter measurements. The course does not provide earlier dated snapshots. The evaluation below is therefore **retrospective**, not a validation of future performance.
+- Contract and tenure show the clearest pattern. Customers on month-to-month contracts in their
+  first months are the most likely to leave.
+- Fiber is not only a contract effect: among month-to-month customers, fiber churns at 61.6%
+  against 38.5% for DSL, and the gap holds for one- and two-year contracts too.
+- Customers with dependents churn at 6.9%, against 35.0% for those without.
+- Competitor is the most common reason given by customers who left (841 of 1,869).
 
-## 4. Modeling approach
+These are associations in one quarter, not causes. They guide the choice of actions in section 6.
 
-- 24 selected predictors, kept constant across model families.
-- Stratified 60/20/20 training, validation and test split at customer level, seed 42.
-- Training preprocessing fitted without looking at validation/test.
-- Logistic Regression (`C=0.3, 1.0`), Random Forest (minimum leaf size 3, 8), CatBoost (tree depth 4, 6), Keras Neural Network.
-- Keras architecture: 32 ReLU neurons, Dropout 0.20, 16 ReLU neurons, sigmoid output; Adam, binary cross-entropy and early stopping.
-- Selection uses **validation PR-AUC**, which rewards identifying churned customers in an imbalanced binary task.
-- The highest-ranking model is refitted on the 80% development sample; only this model is evaluated on the reserved 20% test sample.
+## 4. Modelling
 
-### Validation results
+We split the 6,589 customers 60/20/20 (3,953 train, 1,318 validation, 1,318 test), stratified
+on churn, with seed 42. Imputation, scaling and one-hot encoding are fitted on the training rows
+only. We compared seven candidates: logistic regression, random forest and CatBoost with two
+settings each, plus a small Keras network (two hidden layers, dropout, early stopping on part of
+the training data).
 
-| Candidate | PR-AUC | ROC-AUC | Precision at top 10% |
-|---|---:|---:|---:|
-| CatBoost depth 4 | **0.884** | **0.937** | **100.0%** |
-| CatBoost depth 6 | 0.880 | 0.936 | 99.2% |
-| Random Forest, leaf 3 | 0.861 | 0.925 | 98.5% |
-| Random Forest, leaf 8 | 0.859 | 0.926 | 97.7% |
-| Neural Network (Keras) | 0.807 | 0.909 | 90.9% |
-| Logistic Regression C=1.0 | 0.805 | 0.907 | 90.9% |
-| Logistic Regression C=0.3 | 0.803 | 0.906 | 90.9% |
+We chose the model on validation PR-AUC. With 28% churn, accuracy would reward a model that
+predicts "stays" too often, and PR-AUC measures how well churners are found at the top of the
+list, which is what the retention team uses. Precision in the top 10% breaks ties.
 
-The Keras model was trained with the **JAX backend** in the reference environment; the packaged project defaults to TensorFlow on the team's machines. A TensorFlow rerun is required for environment-specific replication.
+| Model | PR-AUC | ROC-AUC | Brier | Precision top 10% |
+| --- | ---: | ---: | ---: | ---: |
+| CatBoost depth 4 | 0.884 | 0.937 | 0.086 | 100.0% |
+| CatBoost depth 6 | 0.880 | 0.936 | 0.087 | 99.2% |
+| Random forest, min leaf 3 | 0.861 | 0.925 | 0.096 | 98.5% |
+| Random forest, min leaf 8 | 0.859 | 0.926 | 0.098 | 97.7% |
+| Keras network | 0.808 | 0.913 | 0.106 | 90.2% |
+| Logistic regression, C = 1.0 | 0.805 | 0.907 | 0.109 | 90.9% |
+| Logistic regression, C = 0.3 | 0.803 | 0.906 | 0.110 | 90.9% |
 
-### Final held-out results — CatBoost depth 4
+The tree models lead. The Keras network ends up level with logistic regression: on 24 tabular
+columns it has no advantage. CatBoost depth 4 was refitted on train and validation together and
+scored once on the test set.
 
-| Metric | Result |
-|---|---:|
-| Test customers | 1,318 |
-| PR-AUC | **0.884** |
-| ROC-AUC | **0.940** |
-| Brier score | **0.086** |
-| Precision at 10% capacity | **100.0%** |
-| Recall at 10% capacity | **35.3%** |
-| Lift at 10% capacity | **3.52×** |
+The most important inputs are Tenure in Months, Contract, Number of Dependents and Number of
+Referrals. This is how much the model relies on each column, not a causal effect.
 
-At 10% test-set capacity, **132 of the 132 highest-risk customers** were observed to have churned. These 132 cases represent 35.3% of all 374 churn cases in the test set. Although this is a striking result, it should **not be extrapolated to future campaigns**: the test is a random split within the same snapshot, not a later quarter. It also cannot prove the customers could have been saved. All 132 selected customers have a month-to-month contract in this split, a useful observation for an operational pilot but also a warning about concentration of the risk score.
+## 5. Test results and the IBM benchmark
 
-The top CatBoost importance values were `Tenure in Months` (30.8), `Contract` (18.4), `Number of Dependents` (15.8), and `Number of Referrals` (13.9). Importance indicates model reliance, not a causal effect or a recommendation to target by demographic group.
+The data already contain IBM's Churn Score, so our model has to justify itself against it.
 
-## 5. Retention decision and economic scenarios
+| Test set, 1,318 customers | PR-AUC | ROC-AUC | Brier | Precision top 10% |
+| --- | ---: | ---: | ---: | ---: |
+| CatBoost depth 4 | 0.884 | 0.940 | 0.086 | 100% (132 of 132) |
+| CatBoost depth 4 with isotonic calibration | 0.873 | 0.939 | 0.086 | 100% |
+| IBM Churn Score / 100 | 0.876 | 0.941 | 0.214 | 100% (132 of 132) |
 
-Suggested **pilot decision rule:** score eligible customers, order by estimated churn probability and select the highest-risk 10% within the available contact capacity. Evaluate cost and response before adopting that rule more broadly.
+On ranking alone the two are level. The difference is the Brier score: our probabilities match
+the churn rates we observe (`reports/results/calibration_curve.png`), while the IBM score is a
+0-100 ranking and not a probability. Isotonic calibration did not improve the Brier score and
+slightly lowered PR-AUC, so we kept the raw probabilities. A probability we can trust is what
+lets us multiply by CLTV in the next section.
 
-For illustration only, we assumed:
+## 6. Who to contact
 
-- Contact cost = **$5 per contacted customer**.
-- Extra retained lifetime = **3 months**.
-- Gross margin = **40% of monthly charge**.
-- Churn prevention probability for would-be leavers = **5%, 10% or 20%**, assumed rather than measured.
+### The rule
 
-Expected scenario value is calculated as:
+Expected loss = P(churn) x CLTV. We order customers by expected loss and contact them from the
+top until the budget runs out. A contact pays for itself when P x CLTV x save rate is above the
+cost of the contact.
 
-`Σ(churn_probability × assumed_save_rate × monthly_charge × 3 × 0.40) − (contacted_customers × $5)`.
+### Assumptions
 
-For **132 contacts in the test-set top decile**:
+Neither the brief nor the data give costs, budgets or the effect of a contact, so these are our
+assumptions. They are set at the top of `src/retention.py`.
 
-| Assumed save rate | Expected net scenario value |
-|---|---:|
-| 5% | **−$149** |
-| 10% | **+$362** |
-| 20% | **+$1,383** |
+| Assumption | Value used | Range tested |
+| --- | --- | --- |
+| Cost per contact | $30 | $10-50 |
+| Budget for the 1,318 test customers | $4,000, which pays for 133 contacts (about 10%) | Fixed |
+| Save rate (share of would-be churners kept after a contact) | 10% | 10-30% |
+| Customers with P >= 0.8 | Same save rate | Half the save rate |
+| Value of a saved customer | CLTV | - |
 
-These estimates are not actual ROI, uplift or realized savings. There are no historical intervention outcomes or randomized offers in the dataset. At the 5% assumed save rate, the scenario is loss-making, showing why a high classifier score alone does not justify a campaign.
+### Ordering by expected loss against the alternatives
 
-## 6. Recommendations
+Same 133 contacts, judged on what actually happened in the test set:
 
-1. **Pilot before deployment:** choose the capacity and eligibility rules in consultation with Retention Operations, and use random assignment to estimate true incremental impact.
-2. **Collect time-stamped features:** monthly records captured before each decision and later churn labels, enabling temporal holdout validation.
-3. **Measure intervention value:** actual offer acceptance, net revenue retained, cost per outreach, and margins, rather than only model classification metrics.
-4. **Check fairness and stability:** validate performance across demographic and customer groups before using risk scores operationally.
-5. **Keep the simpler model as a benchmark:** CatBoost wins here, but future data could favor a calibrated, more interpretable model.
+| Ordering | Churners reached | Churned CLTV reached | Share of all churned CLTV | Net value at 10% save rate |
+| --- | ---: | ---: | ---: | ---: |
+| Random (expected) | 38 | $159k | 10.1% | - |
+| IBM Churn Score | 133 | $553k | 35.0% | $51.3k |
+| Our churn probability | 133 | $554k | 35.0% | $51.4k |
+| Our expected loss (P x CLTV) | 124 | $614k | 38.9% | $57.4k |
 
-## 7. Limitations and reproducibility
+Ordering by expected loss reaches nine fewer churners, but the churners it reaches are worth
+more. Net value here is the churned CLTV kept at a 10% save rate minus $30 per call.
 
-- All rows come from one Q3 snapshot; the calendar year is not supplied.
-- The split is random and stratified, as required by the course, not out-of-time.
-- Churn risk is not causal treatment uplift.
-- Some predictor values might have changed during or after the quarter.
-- Business savings rely entirely on stated assumptions.
-- Small validation differences, particularly for the Keras model, can change between backends or environments.
+### How many customers to contact
 
-Run `python -m src.train_models` to reproduce the metrics and figures. `reports/results/run_info.json` records the seed, variables, split sizes and Keras backend used for this packaged run.
+At $30 per contact the break-even expected loss is $300 with a 10% save rate and $100 with 30%.
+The average CLTV in the test set is $4,487, so most customers with a real churn risk clear that
+bar. Between 790 and 969 test customers would be worth a call (`reports/results/budget_curve.png`),
+but the budget pays for 133. The budget is the binding limit, and every contact inside it adds
+expected value. The expected net value of the 133 contacts is $57k at a 10% save rate, $118k at
+20% and $179k at 30%.
 
-**Main reference:** NOVA IMS, *EDSB 2026 Student Project Guide — Telco Customer Churn: Retention Management*, provided in `references/project_guide.pdf`.
+### Sensitivity: does the list change?
 
+We varied the contact cost ($10, 20, 30, 50) and the save rate (10% to 30% in steps of 5 points),
+20 combinations in total (`reports/results/sensitivity_grid.csv`).
 
-## 8. Reporting and interactive demonstration
+| Cost per contact | Contacts the budget pays for | Customers worth a call (10% to 30% save rate) | Same list as the base plan |
+| --- | ---: | ---: | ---: |
+| $10 | 400 | 969-1,126 | 100% |
+| $20 | 200 | 857-1,028 | 100% |
+| $30 | 133 | 790-969 | 100% |
+| $50 | 80 | 688-892 | 100% |
 
-**Decision message:** the fitted CatBoost model supports risk-based prioritization *within the Q3 sample*, but prospective validation and a controlled intervention test are required before operational retention decisions.
+- Cost and save rate never change who is at the top of the list. With one save rate for everyone,
+  the order by expected loss stays the same; only the number of contacts changes.
+- The budget is the limit in all 20 combinations.
+- The list does change if some customers are harder to save. If customers with P >= 0.8 are only
+  half as likely to be saved, the best list moves towards medium-risk, high-value customers. In
+  that case the IBM ordering does better than ours on the test set ($39k against $31k). We do not
+  know which is true, and that is the first thing a pilot should measure.
 
-The chart `reports/results/model_comparison.png` compares validation PR-AUC using consistent bars and explicit values. It follows the course's IBCS principles: a message-first title, few colours, no visual decoration, and comparable measures.
+### Segments and actions
 
-A Gradio demonstration is provided in `space/` for Hugging Face Spaces. It lets users edit customer characteristics, returns a CatBoost risk score, and compares contract alternatives while keeping other model inputs constant. The City field is **contextual only**, because the selected model does not include it. The contract comparison is not a causal estimate.
+Risk tiers (P below 0.2, 0.2 to 0.5, above 0.5) crossed with CLTV above or below the median:
 
-The app carries a copy of the fitted CatBoost model, its feature definitions and aggregate validation/test metrics, but no customer-level data. `tests/test_space.py` validates inference and `src/check_quality.py` checks the model's SHA-256 hash and saved metrics. The GitHub workflow does not retrain without the original source files. The Space should be tested online after deployment; the packaged project alone does not constitute a live deployment.
+| Risk / value | Customers | Month-to-month | Median tenure (months) | Observed churn | In the plan | Proposed action |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| High / High | 127 | 96% | 8 | 78% | 91 | Call from a retention agent, 1-2 year contract with a discount |
+| High / Low | 202 | 97% | 6 | 84% | 42 | Low-cost digital offer to move to a longer contract |
+| Medium / High | 106 | 69% | 35 | 38% | 0 | Free tech support or security add-on |
+| Medium / Low | 133 | 77% | 23 | 28% | 0 | Automated e-mail if budget is left |
+| Low / High | 427 | 16% | 57 | 4% | 0 | Loyalty or upsell, no retention spend |
+| Low / Low | 323 | 26% | 36 | 3% | 0 | No action |
 
-**Course materials used for adaptation:** Deployment Pipeline I (W8), Deployment Pipeline II (W9), Deployment Pipeline III (W10), Reporting with IBCS (W8). See `reports/lab_review.md`.
+The high-risk groups are almost all month-to-month, mostly fiber, and in their first year, and
+their leavers mostly name competitors. A longer contract at a better price is the natural offer.
+98.5% of the 133 planned contacts are month-to-month customers. These actions are proposals to
+test, not measured effects.
+
+## 7. Deployment
+
+The model runs in a Gradio app (`space/`) with three tabs:
+
+- **Retention campaign planner:** upload a file of active customers and a contact capacity, and
+  download the list to call first. If the file has a CLTV column the list is ordered by expected
+  loss, otherwise by churn probability. The app shows what the same rule achieved on the test
+  set: with expected loss at 10% capacity, 93.2% of the contacted customers had churned and the
+  list held 38.6% of the churned CLTV.
+- **Customer prediction:** churn probability for one customer, and the same customer under each
+  contract type. This is what the model predicts, not the effect of changing the contract.
+- **Model evidence:** the validation table, the main inputs, and our model next to the IBM score.
+
+The repository runs 19 tests (data checks, retention logic, the app's model and the planner).
+On every push, GitHub Actions tests the published model and runs a quality gate: the model file
+must match the SHA-256 hash recorded in `space/model_info.json`, test PR-AUC must be at least
+0.60 and lift in the top 10% at least 1.20. A version tag publishes the app to Hugging Face. The
+raw Excel files and row-level scores are never committed; the app contains the model, aggregate
+metrics and 100 example customers with new IDs.
+
+## 8. Recommendations
+
+1. Use the expected-loss list for the next campaign, with the budget as the cut-off.
+2. Run it as a pilot: inside each segment, keep a random group of customers who are not
+   contacted. Comparing the two groups measures the real save rate, and shows whether
+   near-certain churners are harder to save. That answer decides whether the ranking should move
+   towards medium-risk, high-value customers.
+3. Agree with Finance that CLTV is the right value of a saved customer, since the whole list
+   depends on it.
+4. Keep monthly snapshots so the model can be tested on a later quarter.
+5. Before any operational use, check results by age and gender, which are model inputs.
+
+## 9. Limitations
+
+- One end-of-Q3 snapshot. The test set is a random split of the same quarter, so it shows how
+  well the model separates churners within that quarter, not how well it predicts the next one.
+  All inputs are end-of-quarter values.
+- Contact cost, budget and save rate are assumptions. Nothing in the data measures the effect
+  of a contact, and a high churn risk does not mean a contact will work.
+- CLTV comes from a company formula we cannot inspect.
+- The segments and actions come from associations in the data and need to be tested.
+
+## 10. Use of AI
+
+We used AI assistants (ChatGPT and Claude) for code, documentation and the text of this report.
+Every number in this report comes from our scripts run on the course data, and the business
+assumptions were chosen by the group. The details are in `reports/ai_usage_log.md`.
+
+## 11. Reproducing the results
+
+`README.md` lists the commands in order. `reports/results/run_info.json` records the seed, the
+split sizes and the Keras backend (TensorFlow). The whole pipeline runs in about a minute on a
+laptop.

@@ -1,8 +1,11 @@
-# Telco Customer Churn — Retention Management
+# Telco Customer Churn: Retention Management
 
-**NOVA IMS | Enterprise Data Science Bootcamp 2026**
+NOVA IMS | Enterprise Data Science Bootcamp 2026 | Project D
 
-This project classifies existing customers as **Churned / Stayed** using the course's Q3 snapshot. The business objective is to **prioritize retention contacts** when capacity is limited.
+We classify existing customers as Churned or Stayed on the course's Q3 snapshot and use the
+result to decide who the retention team should contact first when the budget only covers a
+small part of the base. The list is ordered by expected loss (churn probability x CLTV), not by
+churn probability alone.
 
 ## Team
 
@@ -13,107 +16,101 @@ This project classifies existing customers as **Churned / Stayed** using the cou
 | Bernardo Narciso | 20250297 |
 | Fernando Correia | 20221087 |
 
-The five original workbooks come from the course materials. The analysis excludes `Joined` customers. There are 7,043 records in the joined dataset and 6,589 in the modeling population.
+## Results in one table (test set, 1,318 customers)
+
+| | PR-AUC | ROC-AUC | Brier | Precision top 10% |
+|---|---:|---:|---:|---:|
+| CatBoost depth 4 (ours) | 0.884 | 0.940 | 0.086 | 100% |
+| IBM Churn Score (already in the data) | 0.876 | 0.941 | 0.214 | 100% |
+
+Ranking quality is level with the IBM score. What our model adds is a usable probability,
+which lets us rank by expected loss: with the same 133 contacts that reaches 38.9% of the
+churned CLTV instead of 35.0%. Details in `reports/final_report.md`.
 
 ## Project structure
 
 ```text
 IMS-EDSB/
 ├── .github/workflows/         # CI checks and tag-based Space publishing
-├── data/raw/                  # Five original Excel files (not tracked by Git)
-├── notebooks/                 # 01–05 notebooks: .py (Jupytext) and local .ipynb
+├── data/raw/                  # Five course Excel files (ignored by Git)
+├── notebooks/                 # 01-05, Jupytext .py files
 ├── src/
-│   ├── data.py                # Read, validate and join the data
-│   ├── features.py            # Chosen model inputs
-│   ├── train_models.py        # Models, evaluation and contact scenarios
+│   ├── data.py                # Read, validate and join the five tables
+│   ├── features.py            # Model inputs and the decision for every other column
+│   ├── sensitivity.py         # Add excluded column groups back, compare on validation
+│   ├── train_models.py        # Model comparison, test set, IBM benchmark, calibration
+│   ├── retention.py           # Expected loss, budget, sensitivity grid, segments
+│   ├── make_space_data.py     # CSV files used by the Gradio campaign tab
 │   ├── update_space_model.py  # Copy a retrained model into space/
 │   ├── check_quality.py       # Release gate: model hash and metrics
-│   └── make_profile.py        # Optional automated profiling HTML
+│   └── make_profile.py        # Optional profiling HTML
 ├── space/                     # Gradio app for Hugging Face Spaces
 ├── tests/
-│   ├── test_data.py           # Data checks (need the raw files)
-│   └── test_space.py          # Checks on the deployed model
-├── models/                    # Selected fitted model (not tracked by Git)
+├── models/                    # Fitted model (ignored by Git)
 ├── reports/
-│   ├── final_report.md        # Findings and interpretation
-│   ├── deployment_guide.md    # How to publish the Space
+│   ├── final_report.md
+│   ├── column_decisions.md    # Generated from src/features.py
 │   ├── results/               # Metrics, figures and scoring tables
-│   ├── ai_usage_log.md        # Team-maintained assistance record
-│   └── generated/             # Optional profiling HTML (not tracked)
-├── references/project_guide.pdf
-├── requirements.txt
-└── requirements-profiling.txt
+│   └── ai_usage_log.md
+└── references/project_guide.pdf
 ```
 
-## Run in VS Code (Windows PowerShell)
-
-From the repository folder:
+## Running it (Windows PowerShell)
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest -q tests
-.\.venv\Scripts\python.exe -m src.data
+.\.venv\Scripts\python.exe -m src.features          # reports/column_decisions.md
+.\.venv\Scripts\python.exe -m src.sensitivity
 .\.venv\Scripts\python.exe -m src.train_models
+.\.venv\Scripts\python.exe -m src.retention
+.\.venv\Scripts\python.exe -m src.make_space_data
+.\.venv\Scripts\python.exe -m src.update_space_model
 ```
 
-The last command trains Logistic Regression, Random Forest, CatBoost and a small **Keras Neural Network**, selects the model using validation **PR-AUC**, then evaluates the selected model on the test set. It also writes model scores, metrics, plots and three hypothetical business scenarios in `reports/results/`.
+`train_models` must run before `retention` and `make_space_data`, which read
+`reports/results/holdout_scores.csv`. Keras uses the TensorFlow backend.
 
-**Keras backend:** installing `tensorflow` in `requirements.txt` makes TensorFlow the default backend for Keras on the student's machine. The reference run packaged here used **Keras with the JAX backend** because TensorFlow could not be installed in the analysis environment. The same Keras architecture runs on TensorFlow, but NN metrics can differ on retraining. Use the TensorFlow default for the final classroom run and update the saved results if the winning model changes.
-
-## Notebooks
-
-The notebooks are paired using **Jupytext**, as in Class 3. For each notebook, the `.py` file is the version intended for GitHub, while `.ipynb` allows interactive outputs in VS Code.
+Notebooks are stored as Jupytext `.py` files. To open one as a notebook:
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupytext --sync notebooks/02_eda.ipynb
+.\.venv\Scripts\python.exe -m jupytext --sync notebooks/02_eda.py
 ```
 
-The sequence is `01_data_audit`, `02_eda`, `03_preparation`, `04_modeling`, `05_retention`.
+## Method
 
-## Modeling method
+- Population: Churned and Stayed only (6,589 customers, 28.4% churn). Joined is excluded.
+- Inputs: 24 demographic, service and billing columns. Every other column and the reason it
+  is out are listed in `reports/column_decisions.md`; a test fails if a new column shows up
+  without a decision.
+- Split: stratified 60/20/20 at customer level, seed 42. Preprocessing fitted on training rows.
+- Selection: validation PR-AUC (ties broken by precision in the top 10%). The winner is refitted
+  on train + validation and scored once on the test set.
+- Retention: expected loss = P(churn) x CLTV, where CLTV is the value of keeping a customer.
+  Contact cost ($30), budget ($4,000) and save rate (10%, tested 10-30%) are assumptions set
+  at the top of `src/retention.py`; `reports/results/sensitivity_grid.csv` shows how many
+  contacts each cost and save rate would justify.
 
-- **Population:** only `Churned` and `Stayed`; positive target = `Churned`.
-- **Inputs:** 24 selected demographic, subscription and billing fields, common across model families. Exclude identifiers, target duplicates, Churn Score, post-churn reasons, Satisfaction Score, CLTV and cumulative billing fields.
-- **Split:** stratified 60% training, 20% validation and 20% reserved test, `random_state=42`.
-- **Preprocessing:** fitted on training data only. CatBoost handles categorical strings directly; other models use imputation, scaling and one-hot encoding.
-- **Comparison:** validation PR-AUC first, Precision@10% to resolve ties; ROC-AUC, Brier, recall, lift also reported.
-- **Final evaluation:** refit the selected model on 80% development data, evaluate the reserved 20% once.
-- **Business:** contact capacity = highest-risk 10% and sensitivity scenarios, **not measured campaign ROI**.
+The data is one end-of-Q3 snapshot with no earlier quarters, so the test set measures how well
+we separate churners within that quarter, not how well we would predict next quarter.
 
-## Important limitation
+## Gradio app
 
-The dataset is a **single end-of-Q3 snapshot without a known calendar year**. Most predictors are also observed at the end of that quarter. The experiment measures retrospective classification; it does not establish that these features would have been available before the churn decision or that targeting reduces churn. A real deployment requires earlier customer snapshots, temporal validation and a randomized retention pilot.
+Gradio and Plotly are in `requirements.txt`, so the app runs from the same environment:
 
-## Team workflow
+```powershell
+.\.venv\Scripts\python.exe space/app.py
+```
 
-Work in feature branches, open a Pull Request to `main`, and review notebook changes in the `.py` versions. Do not commit the `.venv`, raw Excel datasets, generated HTML profiles or model binaries. The original raw workbooks are included in this handoff ZIP so it is reproducible, but `.gitignore` excludes them from Git.
+Then open http://127.0.0.1:7860.
 
-**Course reference:** `references/project_guide.pdf`. Other folders and deliverables are team-added decisions rather than mandatory outputs specified in the guide.
+Deployment steps are in `reports/deployment_guide.md`. CI checks the saved model; training
+runs locally because the Excel files are not on GitHub.
 
-## Optional automatic EDA
+## Optional profiling report
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-profiling.txt
 .\.venv\Scripts\python.exe -m src.make_profile
 ```
-
-This uses the newer `data_profiling` module (`fg-data-profiling`), replacing the deprecated `ydata_profiling`. The HTML is ignored by Git.
-
-
-## Gradio app and class deployment labs
-
-The new `space/` folder contains a standalone Gradio demo for Hugging Face Spaces (code, fitted model and input schema). It does **not** contain customer-level data. The interface updates the churn score when fields change, shows a contract what-if and explicitly labels City as context only.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install gradio -r space/requirements.txt
-.\.venv\Scripts\python.exe space/app.py
-```
-
-Deployment steps: `reports/deployment_guide.md`. Lab-by-lab notes: `reports/lab_review.md`.
-
-CI checks the saved model and its schema without requiring the raw workbooks. The original five-table joins and training are still tested and run **locally**, where the source Excel files are available.
-
-The app is an academic retrospective demonstration, **not** a deployed customer retention decision system.
-
-After local retraining, use `python -m src.update_space_model` and rerun the Space tests before publishing.

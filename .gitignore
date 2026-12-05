@@ -20,7 +20,7 @@ data/external/*
 reports/generated/*
 !reports/generated/.gitkeep
 
-# Class 3: notebooks as plain-text scripts for easier diffs and merge
+# Notebooks are versioned as .py files (Jupytext)
 *.ipynb
 # Machine-specific local files
 .DS_Store
@@ -28,3 +28,4 @@ catboost_info/
 *.html
 # Generated row-level scores remain local
 reports/results/holdout_scores.csv
+reports/results/contact_list.csv

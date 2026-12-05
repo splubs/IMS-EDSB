@@ -7,11 +7,15 @@ space/
   README.md
   requirements.txt
   app.py
+  campaign.py
   best_model.cbm
   model_info.json
   feature_importance.csv
   validation_models.csv
   holdout_selected_model.csv
+  holdout_vs_ibm.csv
+  campaign_metrics.csv
+  demo_customers.csv
 ```
 
 ## After retraining the model locally
@@ -20,6 +24,7 @@ If you retrain and CatBoost remains the selected model, refresh the small deploy
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.train_models
+.\.venv\Scripts\python.exe -m src.make_space_data
 .\.venv\Scripts\python.exe -m src.update_space_model
 .\.venv\Scripts\python.exe -m pytest -q tests/test_space.py
 .\.venv\Scripts\python.exe -m src.check_quality
@@ -31,10 +36,10 @@ The update script checks feature compatibility and copies the new model, hash an
 
 1. Sign in at https://huggingface.co and open https://huggingface.co/new-space.
 2. Choose **Gradio SDK**, a name such as `telco-retention-edsb`, and a Space visibility.
-3. Choose available hardware. In November 2026, a newly created Gradio CPU Basic Space typically requires an eligible paid plan. Eligible free personal accounts may create up to two Gradio ZeroGPU Spaces. CatBoost inference uses CPU; ZeroGPU is a hosting workaround, not a technical requirement.
+3. Choose the hardware. On a free account we could only pick ZeroGPU; the app runs on CPU anyway (see the comment at the top of `app.py`).
 4. Upload the **contents** of this folder in the Files tab, including the `.cbm` file and the YAML-frontmatter README.
 5. Check the **Build Logs** and the app tab, then change the inputs and verify predictions.
-6. Share the Space URL with classmates only after its outputs have been checked.
+6. Share the URL once the outputs look right.
 
 Do not upload original Excel files or row-level scores. No HF token is needed inside the app to load its bundled model.
 
@@ -62,5 +67,3 @@ Open http://127.0.0.1:7860. The Space itself should also be checked after upload
   ```
 
 The tag creates a GitHub Release with the checked model and uploads the Space files. It deploys the files in the selected GitHub commit. It does not retrain the model because raw datasets remain outside GitHub. Never store HF tokens in project files.
-
-**Important:** a Space's ability to run on CPU Basic / ZeroGPU depends on the account and the current Hugging Face rules. This ZIP does not create or activate a Space automatically.

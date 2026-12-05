@@ -1,13 +1,17 @@
-# Business Brief — Telco Customer Churn
+# Business brief
 
 **Stakeholder:** Head of Customer Retention.
 
-**Decision:** when the contact team cannot reach every customer, which existing customers should be contacted first?
+**Decision:** with a budget that covers about 10% of customers, who do we contact, in what
+order, and with what offer?
 
-**Available data:** five course datasets, combined to one customer per row. The eligible target is Stayed vs Churned; Joined is excluded.
+**Data:** five course tables, one row per customer. Stayed vs Churned; Joined excluded.
 
-**Practical output:** a ranked list of customers by estimated churn risk, plus a capacity-based contact scenario (top 10%).
+**Output:** a contact list ordered by expected loss (P(churn) x CLTV) and cut at the budget,
+with a suggested action per risk/value segment.
 
-**Success measures:** PR-AUC, lift and churn cases found at contact capacity, and later actual intervention uplift and profitability from a randomized pilot.
+**Measures:** PR-AUC and calibration against the existing IBM Churn Score; churned CLTV reached
+within the budget. Later, the save rate from a pilot with a control group.
 
-**Caution:** churn score ≠ save probability. A single quarter-end snapshot is insufficient to validate prospective risk or retention impact.
+**Open question:** how persuadable are customers who are almost certain to leave? The answer
+changes the best ordering, and only a pilot can give it.
