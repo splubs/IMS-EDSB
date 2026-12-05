@@ -1,0 +1,101 @@
+Customer ID,City,Age,Number of Dependents,Number of Referrals,Tenure in Months,Avg Monthly Long Distance Charges,Avg Monthly GB Download,Monthly Charge,Gender,Married,Phone Service,Multiple Lines,Internet Service,Internet Type,Online Security,Online Backup,Device Protection Plan,Premium Tech Support,Streaming TV,Streaming Movies,Streaming Music,Unlimited Data,Contract,Paperless Billing,Payment Method
+DEMO-0001,Hyampom,44,0,0,7,47.19,0,20.75,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Month-to-Month,No,Mailed Check
+DEMO-0002,Gustine,77,0,6,39,9.13,18,99.1,Female,Yes,Yes,No,Yes,Fiber Optic,Yes,Yes,No,No,Yes,Yes,No,Yes,One Year,No,Mailed Check
+DEMO-0003,Willows,73,0,0,43,0.0,18,33.45,Female,No,No,No,Yes,DSL,Yes,Yes,No,No,No,No,No,No,Two Year,Yes,Credit Card
+DEMO-0004,Chula Vista,68,0,7,71,30.59,19,107.5,Male,Yes,Yes,Yes,Yes,Fiber Optic,Yes,Yes,Yes,No,Yes,Yes,No,No,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0005,Newbury Park,49,0,1,58,21.38,26,94.3,Female,Yes,Yes,Yes,Yes,Fiber Optic,No,Yes,Yes,No,No,Yes,Yes,No,One Year,Yes,Bank Withdrawal
+DEMO-0006,San Miguel,51,3,4,25,4.46,58,75.5,Male,Yes,Yes,No,Yes,Fiber Optic,No,Yes,No,No,No,No,No,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0007,Parlier,30,0,0,29,32.43,0,20.0,Female,No,Yes,No,No,None,No,No,No,No,No,No,No,No,One Year,No,Credit Card
+DEMO-0008,Palm Desert,23,2,0,65,4.75,69,82.5,Female,Yes,Yes,Yes,Yes,DSL,Yes,Yes,No,Yes,Yes,Yes,Yes,No,Two Year,Yes,Bank Withdrawal
+DEMO-0009,Cedar Glen,45,3,0,18,42.45,28,64.8,Female,No,Yes,Yes,Yes,DSL,Yes,No,No,No,No,Yes,Yes,Yes,Month-to-Month,No,Bank Withdrawal
+DEMO-0010,Chester,31,0,0,26,31.73,0,20.9,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Month-to-Month,No,Credit Card
+DEMO-0011,San Lorenzo,58,0,0,24,42.66,0,24.6,Female,No,Yes,Yes,No,None,No,No,No,No,No,No,No,No,One Year,No,Bank Withdrawal
+DEMO-0012,San Jose,44,1,3,70,8.36,19,79.7,Female,Yes,Yes,Yes,Yes,DSL,Yes,Yes,Yes,Yes,Yes,No,No,Yes,Two Year,No,Bank Withdrawal
+DEMO-0013,Yucca Valley,58,0,0,4,1.1,19,64.4,Female,No,Yes,Yes,Yes,Cable,No,No,No,Yes,Yes,No,No,Yes,Month-to-Month,Yes,Credit Card
+DEMO-0014,Seiad Valley,77,0,0,17,17.26,25,101.8,Male,No,Yes,No,Yes,Fiber Optic,No,Yes,Yes,No,Yes,Yes,No,No,Two Year,Yes,Bank Withdrawal
+DEMO-0015,Temecula,41,0,4,70,28.54,23,110.5,Female,Yes,Yes,Yes,Yes,Fiber Optic,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Two Year,Yes,Bank Withdrawal
+DEMO-0016,Sheep Ranch,79,0,8,26,18.66,11,98.1,Female,Yes,Yes,Yes,Yes,Fiber Optic,No,No,Yes,No,Yes,Yes,No,Yes,Two Year,Yes,Bank Withdrawal
+DEMO-0017,Big Bear City,40,3,0,50,18.95,0,20.15,Female,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0018,Orangevale,35,0,10,49,40.67,12,106.65,Female,Yes,Yes,Yes,Yes,Fiber Optic,Yes,Yes,Yes,Yes,No,Yes,Yes,Yes,Two Year,No,Credit Card
+DEMO-0019,North Hills,64,1,0,23,8.4,27,54.15,Male,No,Yes,No,Yes,Cable,No,Yes,No,Yes,No,No,No,No,Month-to-Month,No,Bank Withdrawal
+DEMO-0020,Descanso,61,1,0,30,0.0,17,44.5,Male,No,No,No,Yes,DSL,No,No,No,No,Yes,Yes,Yes,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0021,San Francisco,21,0,1,47,45.9,0,19.65,Female,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Bank Withdrawal
+DEMO-0022,Valley Village,72,0,0,4,0.0,10,50.95,Male,No,No,No,Yes,DSL,No,Yes,No,No,Yes,Yes,No,Yes,Two Year,Yes,Credit Card
+DEMO-0023,Suisun City,44,0,0,15,6.22,4,84.35,Female,No,Yes,Yes,Yes,Fiber Optic,Yes,No,Yes,No,No,No,No,Yes,Month-to-Month,Yes,Credit Card
+DEMO-0024,Galt,20,0,0,46,5.86,82,104.4,Female,No,Yes,No,Yes,Fiber Optic,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Two Year,Yes,Bank Withdrawal
+DEMO-0025,San Francisco,75,0,2,72,44.89,24,115.75,Female,Yes,Yes,Yes,Yes,Fiber Optic,Yes,Yes,Yes,Yes,Yes,Yes,No,No,Two Year,Yes,Credit Card
+DEMO-0026,Potrero,23,0,0,42,29.44,41,60.15,Female,No,Yes,Yes,Yes,Cable,Yes,Yes,No,No,No,No,Yes,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0027,Malibu,32,3,7,20,42.06,23,96.8,Male,Yes,Yes,Yes,Yes,Fiber Optic,No,Yes,No,Yes,Yes,No,No,Yes,Month-to-Month,No,Credit Card
+DEMO-0028,Kettleman City,20,2,0,43,22.83,47,104.3,Male,Yes,Yes,Yes,Yes,Fiber Optic,No,No,Yes,Yes,Yes,Yes,Yes,Yes,One Year,Yes,Credit Card
+DEMO-0029,Whittier,35,0,9,54,49.9,29,109.55,Male,Yes,Yes,Yes,Yes,Fiber Optic,Yes,Yes,Yes,No,Yes,Yes,Yes,Yes,Month-to-Month,No,Bank Withdrawal
+DEMO-0030,Los Angeles,52,0,0,36,28.41,4,104.8,Female,No,Yes,Yes,Yes,Fiber Optic,No,Yes,Yes,No,Yes,Yes,Yes,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0031,San Juan Capistrano,20,3,5,18,20.0,0,19.35,Female,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0032,Fresno,47,0,0,62,14.05,25,71.4,Male,Yes,Yes,No,Yes,DSL,Yes,No,Yes,Yes,No,Yes,Yes,Yes,One Year,No,Credit Card
+DEMO-0033,Playa Del Rey,50,0,1,71,4.85,26,66.85,Male,Yes,Yes,Yes,Yes,DSL,Yes,Yes,No,Yes,No,No,No,Yes,One Year,Yes,Credit Card
+DEMO-0034,Riverside,53,0,6,71,5.22,10,95.65,Female,Yes,Yes,Yes,Yes,Fiber Optic,Yes,Yes,No,No,Yes,No,No,Yes,One Year,No,Credit Card
+DEMO-0035,Frazier Park,46,0,0,59,9.7,6,61.35,Male,No,Yes,No,Yes,DSL,No,No,Yes,No,No,Yes,Yes,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0036,Stockton,38,2,0,6,16.91,0,20.2,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Month-to-Month,Yes,Credit Card
+DEMO-0037,Glendora,77,0,9,17,3.83,20,92.55,Female,Yes,Yes,Yes,Yes,Fiber Optic,No,No,No,No,Yes,Yes,No,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0038,Granite Bay,26,0,5,8,48.39,0,19.9,Male,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,One Year,No,Credit Card
+DEMO-0039,Angelus Oaks,26,0,0,8,5.27,0,20.2,Female,No,Yes,No,No,None,No,No,No,No,No,No,No,No,One Year,Yes,Bank Withdrawal
+DEMO-0040,Shafter,43,2,4,72,35.62,0,25.1,Female,Yes,Yes,Yes,No,None,No,No,No,No,No,No,No,No,Two Year,No,Bank Withdrawal
+DEMO-0041,Llano,22,0,0,11,0.0,52,35.8,Female,No,No,No,Yes,DSL,No,No,No,No,Yes,No,No,Yes,Month-to-Month,Yes,Credit Card
+DEMO-0042,Somerset,59,0,9,38,42.08,15,110.7,Male,Yes,Yes,Yes,Yes,Fiber Optic,Yes,No,Yes,Yes,Yes,Yes,Yes,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0043,Richgrove,36,3,0,71,4.89,0,24.35,Male,No,Yes,Yes,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0044,La Grange,40,1,4,72,44.03,14,109.2,Female,Yes,Yes,Yes,Yes,Fiber Optic,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Two Year,Yes,Bank Withdrawal
+DEMO-0045,Knights Landing,68,0,10,70,38.5,25,90.85,Female,Yes,Yes,Yes,Yes,Fiber Optic,Yes,No,No,No,No,Yes,Yes,Yes,Two Year,Yes,Bank Withdrawal
+DEMO-0046,Mountain Ranch,21,0,0,17,42.42,0,19.55,Female,No,Yes,No,No,None,No,No,No,No,No,No,No,No,One Year,No,Credit Card
+DEMO-0047,Murphys,50,0,0,65,2.72,16,93.55,Male,No,Yes,Yes,Yes,Fiber Optic,Yes,No,No,Yes,No,Yes,Yes,No,One Year,No,Bank Withdrawal
+DEMO-0048,Sierra Madre,25,3,1,25,4.57,0,20.1,Female,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0049,Santa Rosa,19,2,1,59,9.51,0,19.5,Female,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0050,Cabazon,77,0,5,27,33.57,21,84.8,Male,Yes,Yes,Yes,Yes,DSL,No,Yes,Yes,Yes,Yes,Yes,No,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0051,Jamestown,37,1,3,61,43.08,19,103.9,Male,Yes,Yes,No,Yes,Fiber Optic,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,One Year,No,Credit Card
+DEMO-0052,Valencia,76,0,2,26,17.12,17,60.7,Female,Yes,Yes,No,Yes,Cable,No,No,Yes,No,No,Yes,No,Yes,One Year,No,Credit Card
+DEMO-0053,Spreckels,22,1,0,72,31.93,0,19.9,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0054,Los Angeles,35,0,1,68,11.12,10,70.8,Male,Yes,Yes,Yes,Yes,Cable,No,Yes,No,Yes,No,Yes,Yes,Yes,Two Year,No,Credit Card
+DEMO-0055,Arcata,39,1,0,27,14.07,15,100.75,Male,Yes,Yes,Yes,Yes,Fiber Optic,Yes,Yes,No,Yes,Yes,No,No,Yes,Month-to-Month,No,Bank Withdrawal
+DEMO-0056,Nipomo,20,2,8,5,47.91,73,80.85,Female,Yes,Yes,No,Yes,Fiber Optic,No,No,No,No,Yes,No,No,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0057,Los Angeles,62,0,0,48,0.0,23,44.8,Female,No,No,No,Yes,Cable,Yes,Yes,No,No,Yes,No,No,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0058,Burbank,42,0,0,13,16.35,0,19.95,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,One Year,Yes,Credit Card
+DEMO-0059,Mountain Ranch,22,0,0,7,26.76,46,44.65,Male,No,Yes,No,Yes,DSL,No,No,No,No,No,No,No,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0060,San Francisco,26,3,0,8,45.87,0,19.95,Female,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Month-to-Month,No,Mailed Check
+DEMO-0061,San Jose,69,1,9,64,37.09,0,24.4,Male,Yes,Yes,Yes,No,None,No,No,No,No,No,No,No,No,Two Year,Yes,Bank Withdrawal
+DEMO-0062,Tulare,42,0,0,52,0.0,14,30.1,Male,No,No,No,Yes,Cable,No,Yes,No,No,No,No,No,Yes,One Year,No,Mailed Check
+DEMO-0063,San Pedro,40,0,0,70,43.46,21,79.4,Male,Yes,Yes,Yes,Yes,DSL,Yes,Yes,Yes,Yes,Yes,No,No,Yes,One Year,No,Bank Withdrawal
+DEMO-0064,Pilot Hill,75,0,0,21,24.91,17,104.35,Male,No,Yes,Yes,Yes,Fiber Optic,No,Yes,Yes,No,Yes,Yes,Yes,No,Two Year,Yes,Bank Withdrawal
+DEMO-0065,Simi Valley,28,0,1,23,18.05,51,84.25,Male,Yes,Yes,Yes,Yes,Fiber Optic,No,Yes,Yes,No,No,No,No,Yes,Month-to-Month,No,Bank Withdrawal
+DEMO-0066,Santa Maria,47,0,0,4,6.86,0,19.95,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,One Year,No,Credit Card
+DEMO-0067,Cassel,61,0,1,64,4.76,8,104.05,Male,Yes,Yes,No,Yes,Fiber Optic,Yes,Yes,No,Yes,Yes,Yes,Yes,Yes,Two Year,Yes,Credit Card
+DEMO-0068,Tehama,54,0,0,9,1.85,22,73.8,Male,No,Yes,No,Yes,Fiber Optic,No,No,Yes,No,No,No,No,No,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0069,Arbuckle,52,2,10,58,25.86,0,20.5,Female,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0070,Compton,68,0,0,57,32.12,15,104.9,Male,No,Yes,Yes,Yes,Fiber Optic,No,Yes,No,Yes,Yes,Yes,No,No,Two Year,Yes,Bank Withdrawal
+DEMO-0071,Escondido,47,2,2,33,31.59,18,79.15,Female,Yes,Yes,Yes,Yes,Cable,No,No,Yes,Yes,Yes,Yes,Yes,No,One Year,Yes,Bank Withdrawal
+DEMO-0072,San Carlos,38,0,0,55,3.62,17,50.55,Female,No,Yes,No,Yes,DSL,Yes,No,No,No,No,No,No,Yes,Month-to-Month,Yes,Credit Card
+DEMO-0073,Irvine,40,2,9,46,26.12,0,19.95,Male,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0074,Brownsville,56,2,3,36,20.57,0,19.2,Female,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Month-to-Month,No,Bank Withdrawal
+DEMO-0075,Pine Valley,71,1,9,38,28.3,27,101.15,Male,Yes,Yes,Yes,Yes,Fiber Optic,No,Yes,No,No,Yes,Yes,No,Yes,One Year,No,Bank Withdrawal
+DEMO-0076,Los Angeles,38,0,0,40,0.0,19,62.05,Male,No,No,No,Yes,Cable,Yes,Yes,Yes,No,Yes,Yes,Yes,Yes,One Year,No,Credit Card
+DEMO-0077,Oceanside,28,3,1,72,0.0,59,55.65,Female,Yes,No,No,Yes,Cable,Yes,Yes,Yes,Yes,No,Yes,Yes,Yes,Two Year,No,Credit Card
+DEMO-0078,Santa Monica,29,0,0,13,44.43,41,100.75,Male,No,Yes,Yes,Yes,Fiber Optic,No,No,No,Yes,Yes,Yes,Yes,No,Month-to-Month,No,Bank Withdrawal
+DEMO-0079,San Leandro,26,0,0,37,45.06,82,100.3,Female,No,Yes,Yes,Yes,Fiber Optic,No,No,No,Yes,Yes,Yes,Yes,Yes,Month-to-Month,No,Credit Card
+DEMO-0080,Temple City,24,0,0,5,43.02,42,50.55,Female,No,Yes,No,Yes,DSL,No,Yes,No,No,No,No,No,Yes,Month-to-Month,No,Bank Withdrawal
+DEMO-0081,Malibu,63,0,7,65,19.99,26,55.15,Female,Yes,Yes,No,Yes,DSL,Yes,No,Yes,No,No,No,No,Yes,Month-to-Month,Yes,Credit Card
+DEMO-0082,Glendora,41,0,0,7,30.04,6,43.9,Male,No,Yes,No,Yes,DSL,No,No,No,No,No,No,No,Yes,Month-to-Month,No,Credit Card
+DEMO-0083,San Jose,61,2,2,72,33.92,0,26.1,Male,Yes,Yes,Yes,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0084,Kingsburg,66,0,10,57,46.62,4,90.65,Male,Yes,Yes,No,Yes,Fiber Optic,No,Yes,Yes,No,Yes,No,No,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0085,Redondo Beach,23,0,0,26,38.04,73,61.55,Male,No,Yes,Yes,Yes,DSL,Yes,Yes,No,No,No,No,No,Yes,One Year,No,Bank Withdrawal
+DEMO-0086,Torrance,60,0,0,11,10.95,29,89.2,Female,No,Yes,Yes,Yes,Fiber Optic,No,No,Yes,No,Yes,No,No,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0087,Soquel,44,0,2,57,0.0,14,49.9,Female,Yes,No,No,Yes,DSL,Yes,No,Yes,Yes,No,Yes,Yes,Yes,Month-to-Month,Yes,Bank Withdrawal
+DEMO-0088,Los Angeles,56,1,5,10,15.51,0,19.85,Male,Yes,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Credit Card
+DEMO-0089,Elmira,27,2,9,46,0.0,52,35.05,Female,Yes,No,No,Yes,DSL,Yes,Yes,No,No,No,No,Yes,Yes,Month-to-Month,No,Bank Withdrawal
+DEMO-0090,Los Gatos,64,0,0,66,20.52,10,68.75,Male,No,Yes,Yes,Yes,Cable,Yes,Yes,Yes,Yes,No,No,No,Yes,Two Year,No,Bank Withdrawal
+DEMO-0091,Topanga,50,0,0,65,41.78,14,111.05,Female,No,Yes,Yes,Yes,Fiber Optic,Yes,Yes,Yes,No,Yes,Yes,Yes,Yes,Month-to-Month,Yes,Credit Card
+DEMO-0092,Sacramento,39,1,6,67,36.21,24,69.35,Male,Yes,Yes,Yes,Yes,DSL,Yes,Yes,Yes,Yes,No,No,No,Yes,One Year,Yes,Credit Card
+DEMO-0093,Greenbrae,29,0,0,62,14.17,0,19.85,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Two Year,No,Bank Withdrawal
+DEMO-0094,Rialto,24,0,5,67,1.36,82,75.5,Female,Yes,Yes,Yes,Yes,DSL,Yes,No,No,No,Yes,Yes,Yes,Yes,Two Year,Yes,Bank Withdrawal
+DEMO-0095,Santa Cruz,37,0,0,39,0.0,19,40.3,Female,No,No,No,Yes,DSL,Yes,Yes,No,Yes,No,No,No,Yes,One Year,Yes,Bank Withdrawal
+DEMO-0096,Blythe,42,0,0,37,37.18,9,64.65,Female,No,Yes,Yes,Yes,Cable,Yes,No,No,No,Yes,No,No,Yes,One Year,No,Bank Withdrawal
+DEMO-0097,Palomar Mountain,74,0,3,60,27.68,26,100.5,Female,Yes,Yes,Yes,Yes,Fiber Optic,No,No,Yes,No,Yes,Yes,No,Yes,One Year,Yes,Credit Card
+DEMO-0098,Big Oak Flat,24,0,0,60,30.92,26,61.4,Male,No,Yes,No,Yes,DSL,Yes,Yes,Yes,No,No,No,No,Yes,Two Year,No,Bank Withdrawal
+DEMO-0099,Strathmore,33,0,0,6,32.34,0,20.65,Male,No,Yes,No,No,None,No,No,No,No,No,No,No,No,Month-to-Month,No,Credit Card
+DEMO-0100,Nicasio,65,0,8,41,0.0,9,53.95,Male,Yes,No,No,Yes,Cable,No,Yes,Yes,No,Yes,Yes,Yes,Yes,Two Year,Yes,Bank Withdrawal
