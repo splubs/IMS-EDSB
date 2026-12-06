@@ -1,0 +1,44 @@
+name: Publish the Gradio Space
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install checks and Hugging Face client
+        run: |
+          python -m pip install -r space/requirements.txt
+          python -m pip install pytest huggingface_hub
+
+      - name: Test model and gate
+        run: |
+          python -m pytest -q tests/test_space.py
+          python -m src.check_quality
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" space/best_model.cbm space/model_info.json space/holdout_selected_model.csv --title "Telco model $GITHUB_REF_NAME" --notes-file reports/final_report.md
+
+      - name: Publish the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+        run: |
+          python -c "import os; from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='space', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', token=os.environ['HF_TOKEN'])"

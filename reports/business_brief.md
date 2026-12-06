@@ -1,36 +1,17 @@
-# Project brief — Telco Customer Churn: Retention Management
+# Business brief
 
-## Stakeholder and decision
-Stakeholder: Head of Customer Retention. Decision: which existing customers to contact
-first under a limited retention budget, conditional on a properly timed risk estimate.
+**Stakeholder:** Head of Customer Retention.
 
-## Course-defined analytical task
-- Population: `Customer Status` in {Churned, Stayed}. Do not model Joined.
-- Label: Churned=1, Stayed=0.
-- Evaluation: customer-level stratified holdout.
-- Grain: one record per `Customer ID` after joining five supplied workbooks.
+**Decision:** with a budget that covers about 10% of customers, who do we contact, in what
+order, and with what offer?
 
-## Working questions
-1. Which explainable customer attributes are associated with churn?
-2. Which approach ranks churn cases best on held-out records?
-3. For a fixed contact capacity (illustrative assumption: top 10%), how many churn
-   cases appear among customers with the highest estimated risk?
-4. How sensitive are priorities to feature assumptions and contact budget?
+**Data:** five course tables, one row per customer. Stayed vs Churned; Joined excluded.
 
-## Important limitations
-- The only timestamp is Q3 without a calendar year. No history of pre-churn features.
-- End-of-quarter features may encode churn outcome or later interactions.
-- Churn scores only capture risk association; they do not establish who can be saved.
-- CLTV is a previously modeled value and its method and timing are not documented.
-- No information on actual retention offer cost, treatment effectiveness or uplift.
-- Impact/ROI must be framed as an explicitly hypothetical scenario, not observed savings.
+**Output:** a contact list ordered by expected loss (P(churn) x CLTV) and cut at the budget,
+with a suggested action per risk/value segment.
 
-## Modeling extension after audit
-Compare logistic regression with a justified tree-based method, on fixed splits.
-Choose models and intervention thresholds using training/validation only;
-consult the holdout once after finalizing the design. Add PR-AUC, ROC-AUC,
-calibration, lift@budget and precision/recall@budget.
+**Measures:** PR-AUC and calibration against the existing IBM Churn Score; churned CLTV reached
+within the budget. Later, the save rate from a pilot with a control group.
 
-## Source
-`references/project_guide.pdf`: university project guide. The README and baseline
-are additional starter materials, not mandatory deliverables stated by the guide.
+**Open question:** how persuadable are customers who are almost certain to leave? The answer
+changes the best ordering, and only a pilot can give it.

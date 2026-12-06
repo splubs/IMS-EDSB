@@ -1,0 +1,256 @@
+{
+  "model": "CatBoost_depth4",
+  "version": "v1.0",
+  "sha256": "2bcdce4244d1be6d4c2a031701185558ec50091897ee85116c839c5e4ff0ecaa",
+  "features": [
+    "Age",
+    "Number of Dependents",
+    "Number of Referrals",
+    "Tenure in Months",
+    "Avg Monthly Long Distance Charges",
+    "Avg Monthly GB Download",
+    "Monthly Charge",
+    "Gender",
+    "Married",
+    "Phone Service",
+    "Multiple Lines",
+    "Internet Service",
+    "Internet Type",
+    "Online Security",
+    "Online Backup",
+    "Device Protection Plan",
+    "Premium Tech Support",
+    "Streaming TV",
+    "Streaming Movies",
+    "Streaming Music",
+    "Unlimited Data",
+    "Contract",
+    "Paperless Billing",
+    "Payment Method"
+  ],
+  "numeric": [
+    "Age",
+    "Number of Dependents",
+    "Number of Referrals",
+    "Tenure in Months",
+    "Avg Monthly Long Distance Charges",
+    "Avg Monthly GB Download",
+    "Monthly Charge"
+  ],
+  "categorical": [
+    "Gender",
+    "Married",
+    "Phone Service",
+    "Multiple Lines",
+    "Internet Service",
+    "Internet Type",
+    "Online Security",
+    "Online Backup",
+    "Device Protection Plan",
+    "Premium Tech Support",
+    "Streaming TV",
+    "Streaming Movies",
+    "Streaming Music",
+    "Unlimited Data",
+    "Contract",
+    "Paperless Billing",
+    "Payment Method"
+  ],
+  "defaults": {
+    "Age": {
+      "type": "numeric",
+      "default": 47,
+      "min": 19.0,
+      "max": 80.0
+    },
+    "Number of Dependents": {
+      "type": "numeric",
+      "default": 0,
+      "min": 0.0,
+      "max": 9.0
+    },
+    "Number of Referrals": {
+      "type": "numeric",
+      "default": 0,
+      "min": 0.0,
+      "max": 11.0
+    },
+    "Tenure in Months": {
+      "type": "numeric",
+      "default": 32,
+      "min": 1.0,
+      "max": 72.0
+    },
+    "Avg Monthly Long Distance Charges": {
+      "type": "numeric",
+      "default": 22.89,
+      "min": 0.0,
+      "max": 49.99
+    },
+    "Avg Monthly GB Download": {
+      "type": "numeric",
+      "default": 17.0,
+      "min": 0.0,
+      "max": 85.0
+    },
+    "Monthly Charge": {
+      "type": "numeric",
+      "default": 72.95,
+      "min": 18.25,
+      "max": 118.75
+    },
+    "Gender": {
+      "type": "categorical",
+      "default": "Female",
+      "choices": [
+        "Female",
+        "Male"
+      ]
+    },
+    "Married": {
+      "type": "categorical",
+      "default": "Yes",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Phone Service": {
+      "type": "categorical",
+      "default": "Yes",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Multiple Lines": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Internet Service": {
+      "type": "categorical",
+      "default": "Yes",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Internet Type": {
+      "type": "categorical",
+      "default": "Fiber Optic",
+      "choices": [
+        "Cable",
+        "DSL",
+        "Fiber Optic",
+        "None"
+      ]
+    },
+    "Online Security": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Online Backup": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Device Protection Plan": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Premium Tech Support": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Streaming TV": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Streaming Movies": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Streaming Music": {
+      "type": "categorical",
+      "default": "No",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Unlimited Data": {
+      "type": "categorical",
+      "default": "Yes",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Contract": {
+      "type": "categorical",
+      "default": "Month-to-Month",
+      "choices": [
+        "Month-to-Month",
+        "One Year",
+        "Two Year"
+      ]
+    },
+    "Paperless Billing": {
+      "type": "categorical",
+      "default": "Yes",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Payment Method": {
+      "type": "categorical",
+      "default": "Bank Withdrawal",
+      "choices": [
+        "Bank Withdrawal",
+        "Credit Card",
+        "Mailed Check"
+      ]
+    }
+  },
+  "baseline_churn_rate": 0.283627,
+  "metrics": {
+    "Model": "CatBoost_depth4",
+    "PR_AUC": 0.8837627044819097,
+    "ROC_AUC": 0.9396328061270732,
+    "Brier": 0.0858856468337166,
+    "Precision_at_10pct": 1.0,
+    "Recall_at_10pct": 0.3529411764705882,
+    "Lift_at_10pct": 3.5240641711229945,
+    "Contacted": 132,
+    "Churned_in_top10": 132
+  },
+  "note": "Q3 retrospective classification; not a validated prospective forecast"
+}

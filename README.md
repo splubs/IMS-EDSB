@@ -1,129 +1,115 @@
-# Telco Customer Churn — EDS Bootcamp (NOVA IMS)
+# Telco Customer Churn: Retention Management
 
-An initial working project based on the **five original course workbooks**, the
-course project guide (`references/project_guide.pdf`), and the *folder conventions*
-of the Lending Club lab. The project-specific code is newly written; this is
-**not** a copy of the instructor's Lending Club solution.
+NOVA IMS | Enterprise Data Science Bootcamp 2026 | Project D
 
-## What is and isn't part of this starter
+We classify existing customers as Churned or Stayed on the course's Q3 snapshot and use the
+result to decide who the retention team should contact first when the budget only covers a
+small part of the base. The list is ordered by expected loss (churn probability x CLTV), not by
+churn probability alone.
 
-- **Done**: raw data kept unchanged, data integrity checks, customer joins,
-  initial notebook, target specification and an optional logistic baseline.
-- **Not yet done**: agreed prediction timestamp, full EDA, model comparisons,
-  threshold choice based on operational capacity, calibration, retention
-  economics, uncertainty analysis, explainability and final report.
-- The university guide does **not** specify a delivery rubric or mandatory app.
-  Any report, dashboard, app or model card is a proposal until requirements are confirmed.
+## Team
 
-## Start in VS Code (Windows, Python 3.13)
+| Name | Student number |
+| --- | --- |
+| Luís Pisco | 20251632 |
+| Artur Dias | 20251642 |
+| Bernardo Narciso | 20250297 |
+| Fernando Correia | 20221087 |
 
-1. Extract this ZIP into a separate folder (e.g. `edsb/telco-churn`), then
-   use **File > Open Folder** and select that specific folder.
-2. In its integrated terminal:
+## Results in one table (test set, 1,318 customers)
 
-   ```powershell
-   py -3.13 -m venv .venv
-   .venv\Scripts\activate
-   python -m pip install -r requirements.txt
-   ```
+| | PR-AUC | ROC-AUC | Brier | Precision top 10% |
+|---|---:|---:|---:|---:|
+| CatBoost depth 4 (ours) | 0.884 | 0.940 | 0.086 | 100% |
+| IBM Churn Score (already in the data) | 0.876 | 0.941 | 0.214 | 100% |
 
-   You may instead use **Python: Create Environment** and select `requirements.txt`.
-   Select that project's `.venv` as the interpreter and notebook kernel.
-3. Check the data import and row grain:
+Ranking quality is level with the IBM score. What our model adds is a usable probability,
+which lets us rank by expected loss: with the same 133 contacts that reaches 38.9% of the
+churned CLTV instead of 35.0%. Details in `reports/final_report.md`.
 
-   ```powershell
-   python -m unittest discover
-   python -m src.data
-   ```
-
-4. Open `notebooks/01_data_audit.py`, run the notebook from the top and inspect
-   the numbers and charts. **This is the recommended first task.**
-5. Only after discussing the feature timing risk, optionally run the illustrative
-   model (it uses an untouched test set but only a single candidate model):
-
-   ```powershell
-   python -m src.train_baseline
-   ```
-
-   Validation metrics appear in `reports/generated/`, which is ignored by Git.
-   By default, **the holdout is not scored**. Only when the design is fully
-   finalized may you run `python -m src.train_baseline --evaluate-holdout`
-   once, to get the final test metrics. Do not use the holdout for tuning.
-
-## Structure
+## Project structure
 
 ```text
-README.md
-requirements.txt
-.gitignore
-data/raw/            original Telco Excel workbooks (do not modify or commit to Git)
-data/interim/        intermediate outputs
-data/processed/      reproducible cleaned outputs
-notebooks/01_data_audit.ipynb
-src/data.py          joins, validation, raw data loading
-src/features.py      exclusion list + baseline variables
-src/train_baseline.py illustrative stratified baseline
-models/             not committed
-reports/business_brief.md
-reports/data_audit.md
-reports/generated/   reproducible outputs, not committed
-references/project_guide.pdf
-tests/test_data.py
+IMS-EDSB/
+├── .github/workflows/         # CI checks and tag-based Space publishing
+├── data/raw/                  # Five course Excel files (ignored by Git)
+├── notebooks/                 # 01-05, Jupytext .py files
+├── src/
+│   ├── data.py                # Read, validate and join the five tables
+│   ├── features.py            # Model inputs and the decision for every other column
+│   ├── sensitivity.py         # Add excluded column groups back, compare on validation
+│   ├── train_models.py        # Model comparison, test set, IBM benchmark, calibration
+│   ├── retention.py           # Expected loss, budget, sensitivity grid, segments
+│   ├── make_space_data.py     # CSV files used by the Gradio campaign tab
+│   ├── update_space_model.py  # Copy a retrained model into space/
+│   ├── check_quality.py       # Release gate: model hash and metrics
+│   └── make_profile.py        # Optional profiling HTML
+├── space/                     # Gradio app for Hugging Face Spaces
+├── tests/
+├── models/                    # Fitted model (ignored by Git)
+├── reports/
+│   ├── final_report.md
+│   ├── column_decisions.md    # Generated from src/features.py
+│   └── results/               # Metrics, figures and scoring tables
+└── references/project_guide.pdf
 ```
 
-## Important leakage caution
+## Running it (Windows PowerShell)
 
-This is **one end-of-Q3 snapshot without a year**. Neither a customer timeline
-nor pre-churn measurements are supplied. The baseline explicitly excludes the
-outcome fields and the existing Churn Score, and conservatively excludes
-Satisfaction Score, CLTV and Offer. However, even tenure, service status and
-current charges may reflect the end-of-quarter (after-churn) snapshot.
-Accordingly, the model estimates **retrospective discrimination in this sample**;
-its scores cannot be represented as validated prospective predictions.
-
-## Future business extension
-
-Set a contact budget (e.g. top 10% as a scenario) and show: customers targeted,
-precision@K, recall@K, lift, and customer groups. An expected-value calculation
-would require **assumed or measured** contact costs, effectiveness/uplift,
-margin and lifetime value. High churn risk alone is not proof that a customer
-can be retained or that a discount is economically rational.
-
-## Alignment with the supplied Class 3 lab (NOVA IMS)
-
-This update applies the Class 3 conventions. The *actual* project uses the original five Telco workbooks, not the Lending Club example.
-
-- Commit notebooks as `notebooks/*.py` (Jupytext percent format); generate `.ipynb` locally with `python -m jupytext --to ipynb notebooks/01_data_audit.py`. The `.gitignore` ignores `*.ipynb`.
-- Keep `.venv`, `.env`, datasets (`data/raw`), generated files and fitted models **out of Git**. Each colleague obtains the course data independently and places the five files in `data/raw`.
-- Keep human-written reports (including `reports/ai_usage_log.md`) and source code in Git. Record the source of data in the project docs.
-- After setting up the environment use `python -m pip freeze > requirements-installed.txt` and commit it after agreeing versions across the team, as the Class 3 instructor suggests. This can include platform-specific packages: investigate inconsistencies rather than blindly installing the full freeze on every OS.
-- Optional quality check: `python -m unittest discover` (before creating PRs).
-- Do not commit API keys, Hugging Face tokens, or model/data artifacts to a public hosting service. `.env.example` illustrates local settings only.
-
-## GitHub group setup (private; required by Class 3 instructions)
-
-1. In VS Code: Source Control > Initialize Repository (or `git init`), then stage your **code and docs**. Check Source Control: `.venv`, `.env` and `data/raw/*.xlsx` must not appear.
-2. Commit: `git add .` then `git commit -m "Initialize Telco churn project"`.
-3. Source Control > Publish Branch > publish as **Private** on GitHub.
-4. In the GitHub repository settings, invite group members **and both lecturers** as collaborators (Class 3 instruction).
-5. Each group member clones the repository, creates their own `.venv`, installs `requirements.txt`, and restores the course data locally to `data/raw`.
-6. Use one small branch per task (e.g. `feature/eda`, `feature/model-selection`), open a pull request to `main`, request peer review, and merge once checked.
-
-On the command line, after the repository exists:
-
-```bash
-git switch main
-git pull origin main
-git switch -c feature/eda
-# edit and run tests ...
-git add notebooks/01_data_audit.py reports/data_audit.md
-git commit -m "Audit churn by contract and validate keys"
-git push -u origin feature/eda
-# Now open a Pull Request on GitHub.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q tests
+.\.venv\Scripts\python.exe -m src.features          # reports/column_decisions.md
+.\.venv\Scripts\python.exe -m src.sensitivity
+.\.venv\Scripts\python.exe -m src.train_models
+.\.venv\Scripts\python.exe -m src.retention
+.\.venv\Scripts\python.exe -m src.make_space_data
+.\.venv\Scripts\python.exe -m src.update_space_model
 ```
 
-`git add .` should only run after checking `.gitignore`, particularly when more files have been added.
+`train_models` must run before `retention` and `make_space_data`, which read
+`reports/results/holdout_scores.csv`. Keras uses the TensorFlow backend.
 
-## Hugging Face — optional, not part of the Class 3 code
+Notebooks are stored as Jupytext `.py` files. To open one as a notebook:
 
-The Class 3 files cover VS Code/Git/GitHub/Jupytext/profiling; they **do not** provide a Hugging Face implementation. A possible later-stage extension is an interactive Gradio demo (locally or on a Hugging Face Space), showing risk estimates and the limits of the retrospective dataset. This is optional and should follow sound model validation. Check current hosting/pricing/visibility conditions and approval to publish artifacts before deployment.
+```powershell
+.\.venv\Scripts\python.exe -m jupytext --sync notebooks/02_eda.py
+```
+
+## Method
+
+- Population: Churned and Stayed only (6,589 customers, 28.4% churn). Joined is excluded.
+- Inputs: 24 demographic, service and billing columns. Every other column and the reason it
+  is out are listed in `reports/column_decisions.md`; a test fails if a new column shows up
+  without a decision.
+- Split: stratified 60/20/20 at customer level, seed 42. Preprocessing fitted on training rows.
+- Selection: validation PR-AUC (ties broken by precision in the top 10%). The winner is refitted
+  on train + validation and scored once on the test set.
+- Retention: expected loss = P(churn) x CLTV, where CLTV is the value of keeping a customer.
+  Contact cost ($30), budget ($4,000) and save rate (10%, tested 10-30%) are assumptions set
+  at the top of `src/retention.py`; `reports/results/sensitivity_grid.csv` shows how many
+  contacts each cost and save rate would justify.
+
+The data is one end-of-Q3 snapshot with no earlier quarters, so the test set measures how well
+we separate churners within that quarter, not how well we would predict next quarter.
+
+## Gradio app
+
+Gradio and Plotly are in `requirements.txt`, so the app runs from the same environment:
+
+```powershell
+.\.venv\Scripts\python.exe space/app.py
+```
+
+Then open http://127.0.0.1:7860.
+
+Deployment steps are in `reports/deployment_guide.md`. CI checks the saved model; training
+runs locally because the Excel files are not on GitHub.
+
+## Optional profiling report
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-profiling.txt
+.\.venv\Scripts\python.exe -m src.make_profile
+```

@@ -20,7 +20,12 @@ data/external/*
 reports/generated/*
 !reports/generated/.gitkeep
 
-# Class 3: notebooks como scripts de texto para facilitar diffs e merges
+# Notebooks are versioned as .py files (Jupytext)
 *.ipynb
-# Ficheiros locais específicos do computador
+# Machine-specific local files
 .DS_Store
+catboost_info/
+*.html
+# Generated row-level scores remain local
+reports/results/holdout_scores.csv
+reports/results/contact_list.csv
