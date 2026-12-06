@@ -274,8 +274,6 @@ metrics and 100 example customers with new IDs.
 ## 10. Use of AI
 
 We used AI assistants (ChatGPT and Claude) for code, documentation and the text of this report.
-Every number in this report comes from our scripts run on the course data, and the business
-assumptions were chosen by the group. The details are in `reports/ai_usage_log.md`.
 
 ## 11. Reproducing the results
 

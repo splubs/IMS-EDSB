@@ -50,8 +50,7 @@ IMS-EDSB/
 ├── reports/
 │   ├── final_report.md
 │   ├── column_decisions.md    # Generated from src/features.py
-│   ├── results/               # Metrics, figures and scoring tables
-│   └── ai_usage_log.md
+│   └── results/               # Metrics, figures and scoring tables
 └── references/project_guide.pdf
 ```
 
