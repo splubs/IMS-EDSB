@@ -18,7 +18,7 @@ def load_tables():
 
 
 def validate_tables(tables):
-    """Check the keys before merging""" 
+    """Stop if keys are duplicated, missing or do not match across tables."""
     keys = ["demographics", "location", "services", "status"]
     for name in keys:
         if tables[name]["Customer ID"].duplicated().any():
@@ -29,7 +29,7 @@ def validate_tables(tables):
     if tables["population"]["Zip Code"].duplicated().any():
         raise ValueError("Duplicate Zip Code in population")
 
-    # All four customer tables must refer to the same customers
+    # the four customer tables must hold exactly the same customers
     reference = set(tables["demographics"]["Customer ID"])
     for name in keys[1:]:
         if set(tables[name]["Customer ID"]) != reference:
@@ -42,7 +42,7 @@ def validate_tables(tables):
 
 
 def load_customers():
-    """Keep one row per customer after the five joins"""
+    """Join the five tables and check we still have one row per customer."""
     t = load_tables()
     validate_tables(t)
     df = t["demographics"]
@@ -58,7 +58,7 @@ def load_customers():
 
 
 def load_core_population():
-    """Joined customers are outside the assignment's target population"""
+    """Stayed and Churned only; Joined customers are outside the brief."""
     df = load_customers()
     return df[df["Customer Status"].isin(["Churned", "Stayed"])].copy()
 
